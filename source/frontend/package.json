@@ -1,0 +1,28 @@
+{
+  "name": "geodingens",
+  "version": "1.0.0",
+  "description": "A WYSIWYG-Application for Intuitive and User-friendly Work with Geopandas",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "cross-env NODE_ENV=production webpack",
+    "dev": "webpack-dev-server --open"
+  },
+  "author": "Viktor Hense, Johannes Lindner, Lukas Mrosek, Christoph P. Neumann",
+  "license": "CC-BY-4.0",
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "css-loader": "^7.1.2",
+    "dotenv-webpack": "^8.1.0",
+    "mini-css-extract-plugin": "^2.9.0",
+    "style-loader": "^4.0.0",
+    "svelte": "^4.2.17",
+    "svelte-loader": "^3.2.0",
+    "webpack": "^5.91.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.0.4"
+  }
+}
