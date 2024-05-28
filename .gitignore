@@ -4,10 +4,10 @@
 # https://github.com/PacktPublishing/Svelte-3-Up-and-Running/blob/master/ch6/.gitignore
 
 # Compiled files
-public/*
-!public/index.html
-!public/.gitinclude
-!public/assets
+sys-src/frontend/public/*
+!sys-src/frontend/public/index.html
+!sys-src/frontend/public/.gitinclude
+!sys-src/frontend/public/assets
 
 # NPM lockfile
 package-lock.json
