@@ -4,5 +4,5 @@
 <style>
 </style>
 
-<script>
+<script lang="ts">
 </script>

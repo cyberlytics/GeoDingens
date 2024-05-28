@@ -7,11 +7,12 @@ const prod = mode === 'production'
 
 module.exports = {
     entry: {
-        bundle: [path.resolve(__dirname, 'src/main.js')],
+        bundle: [path.resolve(__dirname, 'src/main.ts')],
     },
     resolve: {
-        extensions: ['.mjs', '.js', '.svelte'],
-        mainFields: ['svelte', 'browser', 'module', 'main']
+        extensions: ['.mjs', '.js', '.ts', '.svelte'],
+        mainFields: ['svelte', 'browser', 'module', 'main'],
+        conditionNames: ['svelte', 'browser', 'import', 'module', 'require']
     },
     output: {
         path: path.resolve(__dirname, 'public'),
@@ -27,7 +28,8 @@ module.exports = {
                     options: {
                         emitCss: true,
                         hotReload: true,
-                        dev: !prod
+                        dev: !prod,
+                        preprocess: require('svelte-preprocess')({ /* options */ })
                     }
                 }
             },
@@ -37,6 +39,11 @@ module.exports = {
                     prod ? MiniCssExtractPlugin.loader : 'style-loader',
                     'css-loader'
                 ]
+            },
+            {
+                test: /\.ts§/,
+                loader: 'ts-loader',
+                exclude: /node_modules/
             }
         ]
     },
