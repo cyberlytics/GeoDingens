@@ -1,6 +1,8 @@
 import express, { Request, Response } from 'express';
+import {UserService} from "./model/service/UserService";
 const bodyParser = require("body-parser")
 
+// initialize express
 const app = express();
 
 const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
@@ -18,11 +20,24 @@ app.all('/', (req: Request, res: Response, next) => {
     next();
 });
 
-app.get('/', (req: Request, res: Response) => {
+app.get('/', (req: Request, res: Response): void => {
     res.send('Hello ExpressJs')
 });
 
+/**
+ *  Creates a new user with a unique session token
+ *  Request:
+ *  Response:   token:  The session token of the newly generated user
+ */
+app.get('/session', (req: Request, res: Response): void => {
+    new UserService().createUser().then((result: string) => {
+        res.status(200).json({
+            "token": result
+        });
+    });
+});
+
 // listening on port
-app.listen(port, '0.0.0.0', () => {
+app.listen(port, '0.0.0.0', (): void => {
     console.log(`Server listening on port ${port}`);
 });
