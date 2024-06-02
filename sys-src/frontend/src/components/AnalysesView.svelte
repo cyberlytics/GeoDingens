@@ -1,0 +1,16 @@
+<div id="analyses">
+</div>
+
+<style>
+    #analyses {
+        grid-area: analysebar;
+        border-color: rgba(190, 190, 190, 1);
+        border-width: 1px;
+        border-style: solid;
+        border-radius: 7px;
+        margin: 5px;
+    }
+</style>
+
+<script lang="ts">
+</script>
