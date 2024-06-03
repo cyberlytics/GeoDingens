@@ -12,6 +12,7 @@
         border-radius: 7px;
         margin: 5px;
         visibility: visible;
+        overflow: scroll;
     }
     #title2{
         margin: 9px;

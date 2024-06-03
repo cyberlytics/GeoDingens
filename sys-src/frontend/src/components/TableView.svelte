@@ -26,9 +26,10 @@
         background: rgba(77, 79, 8, 1);
         border-color:rgba(77, 79, 8, 1);
         border-radius: 4px;
+        margin: 5px;
     }
     #table1{
-
+        margin: 5px;
     }
     #datatable{
         grid-area: data;
@@ -36,9 +37,8 @@
         border-width: 1px;
         border-style: solid;
         border-radius: 7px;
-        margin: 2px;
-        overflow-x: scroll;
-        width: 100%;
+        margin: 5px;
+        overflow: scroll;
     }
 </style>
 
