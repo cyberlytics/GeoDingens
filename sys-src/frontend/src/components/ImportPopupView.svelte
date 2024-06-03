@@ -10,14 +10,6 @@
 <style>
     #importpopup{
         color: white;
-        background: rgba(27, 27, 27, 1);
-        grid-area: processbar;
-        border-color: rgba(190, 190, 190, 1);
-        border-width: 1px;
-        border-style: solid;
-        border-radius: 7px;
-        margin: 5px;
-        visibility: hidden;
     }
     #title3{
         margin: 9px;
@@ -51,8 +43,9 @@
 </style>
 
 <script lang="ts">
+    import {popupView} from "../stores";
+
     const closeimportpopupbutton = () => {
-        document.getElementById("processes").style.visibility = 'visible';
-        document.getElementById("importpopup").style.visibility = 'hidden';
+        popupView.set('processesView')
     };
 </script>

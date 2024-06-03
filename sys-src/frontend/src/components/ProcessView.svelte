@@ -5,13 +5,11 @@
 
 <style>
     #processes{
-        grid-area: processbar;
         border-color: rgba(190, 190, 190, 1);
         border-width: 1px;
         border-style: solid;
         border-radius: 7px;
         margin: 5px;
-        visibility: visible;
         overflow: scroll;
     }
     #title2{

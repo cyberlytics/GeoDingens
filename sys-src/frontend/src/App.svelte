@@ -3,16 +3,14 @@
     import Header from "./components/Header.svelte";
     import AnalysesView from "./components/AnalysesView.svelte";
     import MapView from "./components/MapView.svelte";
-    import ProcessView from "./components/ProcessView.svelte";
     import TableView from "./components/TableView.svelte";
-    import ImportPopupView from "./components/ImportPopupView.svelte";
+    import PopupContainer from "./components/PopupContainer.svelte";
 </script>
 <main>
     <Header></Header>
     <MapView></MapView>
     <AnalysesView></AnalysesView>
-    <ProcessView></ProcessView>
-    <ImportPopupView></ImportPopupView>
+    <PopupContainer></PopupContainer>
     <TableView></TableView>
 </main>
 
@@ -25,11 +23,10 @@
         grid-template-rows:  40px 60% auto;
         grid-template-areas:
             "header1 header1 header1"
-            "analysebar mapview processbar"
+            "analysebar mapview popup_container"
             "data data data";
         width: 100%;
         height: 100vh;
     }
-
 </style>
 

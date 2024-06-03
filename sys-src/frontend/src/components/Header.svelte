@@ -50,11 +50,11 @@
 <script lang="ts">
     import ImportPopupView  from "./ImportPopupView.svelte";
     import {setContext} from "svelte";
+    import {popupView} from "../stores";
     export let title : string = "Geodingens";
     let popupopen : boolean = false;
     const importData = () => {
-        document.getElementById("processes").style.visibility = 'hidden';
-        document.getElementById("importpopup").style.visibility = 'visible';
+        popupView.set('importPopup')
     };
 
     const exportData = () => {
