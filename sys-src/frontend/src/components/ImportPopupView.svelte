@@ -4,7 +4,7 @@
     <p id="geometriespalte">Geometriespalte (nicht zwingend notwendig)</p>
     <input id="inputgeometriespalte" type="text"><br>
     <button class="closebutton">Importieren</button>
-    <button class="closebutton">Schließen</button>
+    <button class="closebutton" on:click={closeimportpopupbutton}>Schließen</button>
 </div>
 
 <style>
@@ -17,6 +17,7 @@
         border-style: solid;
         border-radius: 7px;
         margin: 5px;
+        visibility: hidden;
     }
     #title3{
         margin: 9px;
@@ -50,4 +51,8 @@
 </style>
 
 <script lang="ts">
+    const closeimportpopupbutton = () => {
+        document.getElementById("processes").style.visibility = 'visible';
+        document.getElementById("importpopup").style.visibility = 'hidden';
+    };
 </script>

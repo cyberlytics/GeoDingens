@@ -5,9 +5,6 @@
     <button type="button"  id="button1" on:click={exportData}>Export</button>
     <button type="button" id="button2" on:click={importData}>Import</button>
 </div>
-{#if popupopen}
-    <ImportPopupView/>
-{/if}
 
 <style>
     #header1{
@@ -56,11 +53,9 @@
     export let title : string = "Geodingens";
     let popupopen : boolean = false;
     const importData = () => {
-        console.log("Datenimport")
-        popupopen = true;
         document.getElementById("processes").style.visibility = 'hidden';
+        document.getElementById("importpopup").style.visibility = 'visible';
     };
-
 
     const exportData = () => {
         console.log("Datenexport")
