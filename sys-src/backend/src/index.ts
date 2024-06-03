@@ -2,6 +2,9 @@ import express, { Request, Response } from 'express';
 import {UserService} from "./model/service/UserService";
 const bodyParser = require("body-parser")
 
+// 
+const { spawn } = require("child_process")
+
 // initialize express
 const app = express();
 
@@ -35,6 +38,29 @@ app.get('/session', (req: Request, res: Response): void => {
             "token": result
         });
     });
+});
+
+app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
+	// userinputs need to be valid 
+	if (req.body.csv_as_string.text != undefined && req.body.column_X_coordinate.text != undefined && req.body.column_Y_coordinate.text != undefined) {
+		
+		// execute python function
+		const pythonProcess = spawn('python3', ['./importCSV.py']);
+
+		// send input to python process
+		pythonProcess.stdin.write(req.body.csv_as_string.text);
+		pythonProcess.stdin.write(req.body.column_X_coordinate.text);
+		pythonProcess.stdin.write(req.body.column_Y_coordinate.text);
+		pythonProcess.stdin.end();
+
+		// receive results from python process
+		pythonProcess.stdout.on('data', (data) => {
+			res.status(200).send(JSON.parse(data.toString()));
+		});
+	
+	} else {
+		res.status(400).send("An error occurred while trying to execute a python function");
+	}
 });
 
 // listening on port
