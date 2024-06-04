@@ -9,7 +9,6 @@
         border-width: 1px;
         border-style: solid;
         border-radius: 7px;
-        margin: 5px;
         overflow: scroll;
     }
     #title2{

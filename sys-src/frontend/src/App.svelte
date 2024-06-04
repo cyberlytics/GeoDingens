@@ -7,6 +7,8 @@
     import TableView from "./components/TableView.svelte";
     import PopupContainer from "./components/PopupContainer.svelte";
 </script>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 <main>
     <Header></Header>
     <MapView></MapView>
@@ -15,11 +17,12 @@
     <TableView></TableView>
 </main>
 
-<style>
+<style lang="postcss">
     main{
-        color: white;
-        background: rgba(27, 27, 27, 1);
+        padding: 3px;
+        background: theme('colors.background.light');
         display: grid;
+        grid-gap: 5px;
         grid-template-columns: 3% auto 22%;
         grid-template-rows:  40px 60% auto;
         grid-template-areas:

@@ -31,7 +31,6 @@
 
 <style>
     .w-full{
-        margin: 5px;
         border-radius: 7px;
     }
 </style>

@@ -1,4 +1,4 @@
-<div id="datatable">
+<div id="datatable" class="bg-background-dark">
     <table id="table1">
         <thead>
             <tr id="firstrow">
@@ -37,7 +37,6 @@
         border-width: 1px;
         border-style: solid;
         border-radius: 7px;
-        margin: 5px;
         overflow: scroll;
     }
 </style>

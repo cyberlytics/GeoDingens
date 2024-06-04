@@ -4,6 +4,9 @@
 
 * {
     font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+    color: theme('colors.text.DEFAULT');
+
+    box-sizing: border-box;
 }
 
 /* Style of the scrollbars */
