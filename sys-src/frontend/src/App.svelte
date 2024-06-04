@@ -1,5 +1,6 @@
+<script>
+    import "./global.css"
 
-<link rel="stylesheet" href="/global.css"><script>
     import Header from "./components/Header.svelte";
     import AnalysesView from "./components/AnalysesView.svelte";
     import MapView from "./components/MapView.svelte";
