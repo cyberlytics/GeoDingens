@@ -5,3 +5,23 @@
 * {
     font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
 }
+
+/* Style of the scrollbars */
+/* width */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+/* Track */
+::-webkit-scrollbar-track {
+    background: #ffffff;
+}
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #000000;
+    border-radius: 5px;
+}
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
