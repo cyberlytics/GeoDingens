@@ -3,11 +3,15 @@ export default {
     content: ['./src/**/*.{html,js,svelte,ts}'],
     theme: {
         colors:  {
-            bgdark: '#1B1B1B',
-            bglight: '#272727',
+            background: {
+                dark: '#1B1B1B',
+                light: '#272727'
+            },
             stroke: '#BEBEBE',
-            hldark: '#393A04',
-            hllight: '#4D4f08',
+            highlight: {
+                dark: '#393A04',
+                light: '#4D4f08',
+            },
             text: '#ffffff',
             error: '#ED2626',
             success: '#256A14'
