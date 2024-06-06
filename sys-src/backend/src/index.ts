@@ -42,15 +42,15 @@ app.get('/session', (req: Request, res: Response): void => {
 
 app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 	// userinputs need to be valid 
-	if (req.body.csv_as_string.text != undefined && req.body.column_X_coordinate.text != undefined && req.body.column_Y_coordinate.text != undefined) {
+	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
 		
 		// execute python function
 		const pythonProcess = spawn('python3', ['./importCSV.py']);
 
 		// send input to python process
-		pythonProcess.stdin.write(req.body.csv_as_string.text);
-		pythonProcess.stdin.write(req.body.column_X_coordinate.text);
-		pythonProcess.stdin.write(req.body.column_Y_coordinate.text);
+		pythonProcess.stdin.write(req.body.csv_as_string);
+		pythonProcess.stdin.write(req.body.column_X_coordinate);
+		pythonProcess.stdin.write(req.body.column_Y_coordinate);
 		pythonProcess.stdin.end();
 
 		// receive results from python process
