@@ -57,7 +57,7 @@
     };
 </script>
 
-<div id="importpopup" class="flex flex-row">
+<div id="importpopup" class="flex flex-col justify-between h-full gap-3">
     <div class="justify-between">
         <p class="mb-5">Importiere hier eine neue Geodaten Datei in einem der verfügbaren Formate (.csv).</p>
         <div>
@@ -101,14 +101,14 @@
                 </div>
 
                 <div class="flex justify-stretch my-2">
-                    <div class="text-text flex-grow flex-1">Spaltentrenner</div>
+                    <div class="text-text flex-grow">Spaltentrenner</div>
                     <input type="text" bind:value={separator}
-                           class="rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 w-full box-border">
+                           class="rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow w-6 box-border">
                 </div>
                 <div class="flex justify-stretch my-2">
-                    <div class="text-text flex-grow flex-1">Dezimaltrenner</div>
+                    <div class="text-text flex-grow">Dezimaltrenner</div>
                     <input type="text" bind:value={decimal}
-                           class="rounded-xl border-background-light border-solid h-6 text-text-dark py-0 flex-grow flex-1 w-full box-border">
+                           class="rounded-xl border-background-light border-solid h-6 text-text-dark py-0 flex-grow w-6 box-border">
                 </div>
 
                 <div class="flex justify-stretch my-2">
@@ -146,8 +146,10 @@
             {/if}
         </div>
     </div>
-    <div>
-        <Table>
-        </Table>
+    <div class="">
+        {#if previewData && previewData['data'] && previewData['schema']}
+            <Table class="overflow-scroll" data={previewData['data']} schema={previewData['schema']['fields']}>
+            </Table>
+        {/if}
     </div>
 </div>

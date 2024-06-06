@@ -1,11 +1,11 @@
-<div id="popup_container" class="bg-background-dark p-3">
+<div id="popup_container" class="flex flex-col bg-background-dark p-3">
     <h2 class="text-text text-xl mb-5 ">{title}</h2>
-    <div>
+    <div class="grow">
         <!-- component routing using svelte stores -->
         {#if $popupView === 'processesView'}
             <div></div>
         {:else if $popupView === 'importPopup'}
-            <ImportPopupView/>
+            <ImportPopupView class="h-full"/>
         {:else}
             <div></div>
         {/if}

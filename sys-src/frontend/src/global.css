@@ -17,14 +17,14 @@
 }
 /* Track */
 ::-webkit-scrollbar-track {
-    background: #ffffff;
+    background: theme('colors.background.dark');
 }
 /* Handle */
 ::-webkit-scrollbar-thumb {
-    background: #000000;
+    background: theme('colors.stroke');
     border-radius: 5px;
 }
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: theme('colors.highlight.light');
 }
