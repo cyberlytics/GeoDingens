@@ -67,3 +67,12 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 app.listen(port, '0.0.0.0', (): void => {
     console.log(`Server listening on port ${port}`);
 });
+
+//add analyse and get new list of all
+app.post('/analyse/add', (req: Request, res: Response): void => {
+    new UserService().createUser().then((result: string) => {
+        res.status(200).json({
+            "token": result
+        });
+    });
+});
