@@ -54,7 +54,7 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 		pythonProcess.stdin.end();
 
 		// receive results from python process
-		pythonProcess.stdout.on('data', (data) => {
+		pythonProcess.stdout.on('data', (data:any) => {
 			res.status(200).send(JSON.parse(data.toString()));
 		});
 	

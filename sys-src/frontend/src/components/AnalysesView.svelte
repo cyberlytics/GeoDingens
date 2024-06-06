@@ -1,5 +1,4 @@
 <div id="analyses">
-    <button type="button" id="button2" on:click={addAnalyse}>Import</button>
 </div>
 
 <style>
@@ -15,7 +14,4 @@
 
 <script lang="ts">
     const url: string = "http://localhost:3000/";
-    const addAnalyse = () => {
-        //fetch(url+"analyse/add")
-    };
 </script>

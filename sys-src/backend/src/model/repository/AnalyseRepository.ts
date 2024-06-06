@@ -1,0 +1,45 @@
+import {IRepository} from "./IRepository";
+import {Analyse} from "../datamodel/Analyse";
+import {User} from "../datamodel/User";
+
+/**
+ * Holds a list of all users
+ */
+export class AnalyseRepository implements IRepository<Analyse> {
+
+    // singleton
+    private static instance: AnalyseRepository;
+
+    private analyses: Analyse[];
+
+    public constructor() {
+        AnalyseRepository.instance = this;
+
+        this.analyses = [];
+    }
+
+    /**
+     * Getter for singleton
+     */
+    static get Instance(): AnalyseRepository {
+        return AnalyseRepository.instance;
+    }
+    /**
+     * Add analyse to analyses list
+     */
+    create(analyse: Analyse): void {
+        this.analyses.push(analyse);
+    }
+
+    delete(analyse : Analyse): void {
+        this.analyses.splice(
+            this.analyses.indexOf(analyse), 1)
+    }
+
+    /**
+     * Returns a list with all users
+     */
+    getAll(): Analyse[] {
+        return this.analyses;
+    }
+}
