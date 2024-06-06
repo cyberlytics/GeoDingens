@@ -13,6 +13,7 @@ module.exports = {
         light: '#4D4f08',
       },
       text: {
+        light: '#5e5e5e',
         DEFAULT: '#ffffff',
         dark: '#1B1B1B'
       },

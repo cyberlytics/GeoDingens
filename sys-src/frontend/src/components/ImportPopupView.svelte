@@ -1,11 +1,54 @@
 <script lang="ts">
     import {popupView} from "../stores";
+    import Table from "./Table.svelte";
 
     export let files;
 
+    let decimal = "";
+    let separator = "";
+    let xColumn = "";
+    let yColumn = "";
+    let header = false;
+
+    let previewData;    // json containing the keys 'schema' and 'data'
+
+    // fetch a first preview of the imported data, as soon as user set necessary parameters
     $: {
-        if (files && files[0]) {
-            // pass for now
+        if (decimal !== "" && separator != "") {
+
+            let reader = new FileReader();
+            reader.readAsText(files[0], "UTF-8");
+            reader.onload = function (evt) {
+
+                fetch('http://localhost:3000/preview/csv', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        'datafile': evt.target?.result,
+                        'decimal': decimal,
+                        'separator': separator,
+                        'dataheader': header
+                    })
+                }).then(res => {
+                    // check result
+                    if (res.ok) {
+                        res.json().then((result) => {
+
+                            if (result.hasOwnProperty("schema") && result.hasOwnProperty("data")) {
+                                previewData = result;
+                            } else {
+                                console.log("Returned result does not match the necessary format");
+                            }
+                        });
+                    } else {
+                        console.log(res.body)
+                    }
+                }).catch(error => {
+                    console.log("Could not reach server.")
+                });
+            }
         }
     }
 
@@ -14,21 +57,26 @@
     };
 </script>
 
-<div id="importpopup">
-    <div>
+<div id="importpopup" class="flex flex-row">
+    <div class="justify-between">
         <p class="mb-5">Importiere hier eine neue Geodaten Datei in einem der verfügbaren Formate (.csv).</p>
         <div>
             {#if !files}
                 <div class="col-span-full">
-                    <div class="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+                    <div class="flex mt-2 justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
                         <div class="text-center">
-                            <svg class="mx-auto h-12 w-12 text-gray-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clip-rule="evenodd" />
+                            <svg class="mx-auto h-12 w-12 text-gray-300" viewBox="0 0 24 24" fill="currentColor"
+                                 aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                      d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z"
+                                      clip-rule="evenodd"/>
                             </svg>
                             <div class="mt-4 flex text-sm leading-6 text-gray-600">
-                                <label for="file-upload" class="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
+                                <label for="file-upload"
+                                       class="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
                                     <span>Upload a file</span>
-                                    <input id="file-upload" name="file-upload" type="file" accept="text/csv" bind:files class="sr-only">
+                                    <input id="file-upload" name="file-upload" type="file" accept="text/csv" bind:files
+                                           class="sr-only">
                                 </label>
                                 <p class="pl-1">or drag and drop</p>
                             </div>
@@ -39,38 +87,67 @@
             {:else if files[0] && files[0].name.endsWith(".csv")}
                 <div class="flex justify-between mb-5">
                     <div class="col-span-full text-highlight-light grow">{files[0].name}</div>
-                    <button class="material-symbols-outlined text-warn" on:click={() => {files = undefined}}>delete</button>
+                    <button class="material-symbols-outlined text-warn" on:click={() => {
+                        files = undefined;
+
+                        decimal = "";
+                        separator = "";
+                        xColumn = "";
+                        yColumn = "";
+                        header = false;
+
+                    }}>delete
+                    </button>
                 </div>
 
                 <div class="flex justify-stretch my-2">
                     <div class="text-text flex-grow flex-1">Spaltentrenner</div>
-                    <input type="text" class="rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 w-full box-border">
+                    <input type="text" bind:value={separator}
+                           class="rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 w-full box-border">
                 </div>
                 <div class="flex justify-stretch my-2">
                     <div class="text-text flex-grow flex-1">Dezimaltrenner</div>
-                    <input type="text" class="rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 w-full box-border">
+                    <input type="text" bind:value={decimal}
+                           class="rounded-xl border-background-light border-solid h-6 text-text-dark py-0 flex-grow flex-1 w-full box-border">
                 </div>
-                
+
                 <div class="flex justify-stretch my-2">
-                    <div class="text-text flex-grow flex-1">X-Spalte</div>
-                    <select class="block rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 box-border">
-                        <option class="text-text-dark rounded-xl">X-koord</option>
-                        <option class="text-text-dark rounded-xl">Y-koord</option>
-                        <option class="text-text-dark rounded-xl">Höhe</option>
+                    <div class="{previewData !== undefined ? 'text-text' : 'text-text-light'} flex-grow flex-1">
+                        X-Spalte
+                    </div>
+                    <select bind:value={xColumn}
+                            class="block rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 box-border">
+                        {#if previewData !== undefined}
+                            {#each previewData['schema'].fields as column}
+                                <option class="text-text-dark rounded-xl">{column.name}</option>
+                            {/each}
+                        {/if}
                     </select>
                 </div>
                 <div class="flex justify-stretch my-2">
-                    <div class="text-text flex-grow flex-1">Y-Spalte</div>
-                    <select class="block rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 box-border">
-                        <option class="text-text-dark rounded-xl">X-koord</option>
-                        <option class="text-text-dark rounded-xl">Y-koord</option>
-                        <option class="text-text-dark rounded-xl">Höhe</option>
+                    <div class="{previewData !== undefined ? 'text-text' : 'text-text-light'} flex-grow flex-1">
+                        Y-Spalte
+                    </div>
+                    <select bind:value={yColumn}
+                            class="block rounded-xl border-solid border-background-light h-6 text-text-dark py-0 flex-grow flex-1 box-border">
+                        {#if previewData !== undefined}
+                            {#each previewData['schema'].fields as column}
+                                <option class="text-text-dark rounded-xl">{column.name}</option>
+                            {/each}
+                        {/if}
                     </select>
+                </div>
+
+                <div class="flex justify-stretch my-2">
+                    <div class="text-text flex-grow flex-1">Header</div>
+                    <input id="push-nothing" name="push-notifications" type="checkbox" bind:checked={header}
+                           class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
                 </div>
             {/if}
         </div>
     </div>
+    <div>
+        <Table>
+        </Table>
+    </div>
 </div>
-
-<style>
-</style>
