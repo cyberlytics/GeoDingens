@@ -51,8 +51,16 @@
 </style>
 
 <script lang="ts">
+    import {createEventDispatcher} from "svelte";
+
+    const dispatcher = createEventDispatcher();
+
     const closeimportpopupbutton = () => {
         document.getElementById("processes").style.visibility = 'visible';
         document.getElementById("importpopup").style.visibility = 'hidden';
     };
+
+    function importData(){
+        //dispatcher()
+    }
 </script>

@@ -1,19 +1,24 @@
 
-<link rel="stylesheet" href="/global.css"><script>
+<link rel="stylesheet" href="/global.css">
+<script lang="ts">
     import Header from "./components/Header.svelte";
     import AnalysesView from "./components/AnalysesView.svelte";
     import MapView from "./components/MapView.svelte";
     import ProcessView from "./components/ProcessView.svelte";
     import TableView from "./components/TableView.svelte";
     import ImportPopupView from "./components/ImportPopupView.svelte";
+    import { GeoJsonObject } from "geojson";
+
+    let data: GeoJsonObject;
+
 </script>
 <main>
     <Header></Header>
-    <MapView></MapView>
+    <MapView data={data}></MapView>
     <AnalysesView></AnalysesView>
     <ProcessView></ProcessView>
-    <ImportPopupView></ImportPopupView>
-    <TableView></TableView>
+    <ImportPopupView on:updateData{}></ImportPopupView>
+    <TableView data={data}></TableView>
 </main>
 
 <style>

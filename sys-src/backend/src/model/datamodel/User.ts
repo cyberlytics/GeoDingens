@@ -13,6 +13,7 @@ export class User {
 
     private token: string;
 
+
     public constructor () {
 
         this.token = crypto.randomUUID()
