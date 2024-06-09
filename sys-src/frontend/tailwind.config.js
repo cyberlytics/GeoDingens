@@ -18,9 +18,18 @@ module.exports = {
         DEFAULT: "#ffffff",
         dark: "#1B1B1B",
       },
-      error: "#ED2626",
-      warn: "#F34338",
-      success: "#256A14",
+      error: {
+        DEFAULT: "#ED2626",
+        dark: "#ba1616",
+      },
+      warn: {
+        DEFAULT: "#F34338",
+        dark: "#af342c",
+      },
+      success: {
+        DEFAULT: "#256A14",
+        dark: "#1f530e",
+      },
     },
   },
   plugins: [require("@tailwindcss/forms")],

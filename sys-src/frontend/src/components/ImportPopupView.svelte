@@ -152,4 +152,8 @@
             </Table>
         {/if}
     </div>
+    <div class="flex flex-row justify-end gap-3">
+        <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark">Speichern</button>
+        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" onclick={() => {popupView.set("processView");}}>Abbrechen</button>
+    </div>
 </div>

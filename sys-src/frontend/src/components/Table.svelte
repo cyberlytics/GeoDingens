@@ -3,9 +3,6 @@
     export let schema;
     export let data;
 
-    $: if (data) console.log(data);
-    $: if (schema) console.log(schema);
-
 </script>
 
 {#if schema && data}
