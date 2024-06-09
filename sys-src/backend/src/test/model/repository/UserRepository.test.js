@@ -15,7 +15,7 @@ describe('UserRepository', () => {
         // assert
         expect(UserRepository.Instance).toBeDefined();
         expect(UserRepository.Instance).toBeInstanceOf(UserRepository);
-    })
+    });
     test('Check for correct user creation', () => {
         // act
         UserRepository.Instance.create(user1);
@@ -23,7 +23,7 @@ describe('UserRepository', () => {
         // assert
         expect(UserRepository.Instance.getAll().length).toBe(1);
         expect(UserRepository.Instance.getAll()).toContain(user1);
-    })
+    });
     test('Check for correct user deletion', () => {
         // arrange
         UserRepository.Instance.create(user1);
@@ -36,7 +36,7 @@ describe('UserRepository', () => {
         expect(UserRepository.Instance.getAll().length).toBe(1);
         expect(UserRepository.Instance.getAll()).toContain(user2);
         expect(UserRepository.Instance.getAll()).not.toContain(user1);
-    })
+    });
     test('Check for correct return of all users', () => {
         // arrange
         UserRepository.Instance.create(user1);
@@ -49,5 +49,5 @@ describe('UserRepository', () => {
         expect(users.length).toBe(2);
         expect(users).toContainEqual(user1);
         expect(users).toContainEqual(user2);
-    })
-})
+    });
+});
