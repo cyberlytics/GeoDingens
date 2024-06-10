@@ -14,5 +14,10 @@ export class Data{
         this.user = user;
     }
 
+    get Id () : string {
+        return this.id;
+    }
+
+
 
 }

@@ -9,6 +9,7 @@
         border-style: solid;
         border-radius: 7px;
     }
+
 </style>
 
 <script lang="ts">

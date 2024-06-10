@@ -7,7 +7,7 @@
     import TableView from "./components/TableView.svelte";
     import PopupContainer from "./components/PopupContainer.svelte";
     import { GeoJsonObject } from "geojson";
-
+    //global field for geodata used in table and mapview
     let data: GeoJsonObject;
 
 </script>
