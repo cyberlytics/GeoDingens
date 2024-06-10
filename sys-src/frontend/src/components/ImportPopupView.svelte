@@ -2,6 +2,9 @@
     import {popupView} from "../stores";
     import Table from "./Table.svelte";
     import {fly} from "svelte/transition";
+    import { createEventDispatcher} from "svelte";
+
+    const dispatch = createEventDispatcher();
 
     export let files;
 
@@ -76,6 +79,8 @@
                     // check result
                     if (res.ok) {
                         console.log("Data successfully imported");
+
+                        dispatch('dataImport');
                     } else {
                         console.log("fail");
                     }

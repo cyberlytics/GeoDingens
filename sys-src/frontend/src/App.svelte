@@ -17,7 +17,7 @@
     <Header></Header>
     <MapView data={data}></MapView>
     <AnalysesView></AnalysesView>
-    <PopupContainer></PopupContainer>
+    <PopupContainer on:dataChange={ () => {} }></PopupContainer>
     <TableView></TableView>
     <TableView data={data}></TableView>
 </main>

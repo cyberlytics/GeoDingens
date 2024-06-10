@@ -5,7 +5,7 @@
         {#if $popupView === 'processesView'}
             <div></div>
         {:else if $popupView === 'importPopup'}
-            <ImportPopupView class="h-full"/>
+            <ImportPopupView class="h-full" on:dataImport={() => { dispatch('dataChange') }}/>
         {:else}
             <div></div>
         {/if}
@@ -25,7 +25,10 @@
     import "../global.css";
 
     import {popupView} from "../stores";
-    import ImportPopupView from "./ImportPopupView.svelte";     // component routing
+    import ImportPopupView from "./ImportPopupView.svelte";
+    import {createEventDispatcher} from "svelte";     // component routing
+
+    const dispatch = createEventDispatcher();
 
     let title: string = "j";
 
