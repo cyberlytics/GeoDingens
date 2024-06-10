@@ -10,6 +10,7 @@
         border-radius: 7px;
         margin: 5px;
     }
+
 </style>
 
 <script lang="ts">

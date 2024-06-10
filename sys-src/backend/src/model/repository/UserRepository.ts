@@ -57,13 +57,15 @@ export class UserRepository implements IRepository<User> {
         return this.users;
     }
 
-    getUserbyToken(token : string) : User | undefined {
-        for (let element of this.users){
+    getUserbyToken(token : string) : User {
+        for (let element of this.users) {
             if (element.Token == token) {
                 return element
             }
 
-
         }
+        return new User();
     }
+
+
 }

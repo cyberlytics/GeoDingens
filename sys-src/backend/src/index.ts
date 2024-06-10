@@ -1,5 +1,10 @@
 import express, { Request, Response } from 'express';
 import {UserService} from "./model/service/UserService";
+import {Analyse} from "./model/datamodel/Analyse";
+import {AnalyseService} from "./model/service/AnalyseService";
+import {UserRepository} from "./model/repository/UserRepository";
+import {AnalyseRepository} from "./model/repository/AnalyseRepository";
+import {name} from "body-parser";
 const bodyParser = require("body-parser")
 
 // 
@@ -68,11 +73,21 @@ app.listen(port, '0.0.0.0', (): void => {
     console.log(`Server listening on port ${port}`);
 });
 
-//add analyse and get new list of all
+//add analyse and get id of analyse object
 app.post('/analyse/add', (req: Request, res: Response): void => {
-    new UserService().createUser().then((result: string) => {
-        res.status(200).json({
-            "token": result
-        });
-    });
+   let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token)
+    res.status(200).json(analyse)
+
 });
+
+//get list of all analyses
+app.get('/analyse/all', (req: Request, res: Response): void => {
+    res.status(200).send(UserRepository.Instance.getAll())
+});
+
+//get analyse-object by id
+app.post('/analyse/[id]', (req: Request, res: Response): void => {
+    res.status(200).send(AnalyseRepository.Instance.getAnalysebyId(id))
+});
+
+

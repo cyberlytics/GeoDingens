@@ -42,4 +42,12 @@ export class AnalyseRepository implements IRepository<Analyse> {
     getAll(): Analyse[] {
         return this.analyses;
     }
+    getAnalysebyId(id : string) : Analyse {
+        for (let element of this.analyses) {
+            if (element.Id == id) {
+                return element
+            }
+        }
+        return new Analyse("",new User());
+    }
 }

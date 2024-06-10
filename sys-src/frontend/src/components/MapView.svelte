@@ -5,7 +5,7 @@
     import { GeoJsonObject } from 'geojson';
     import "leaflet/dist/leaflet.css";
 
-    export let data :string;
+    export let data :GeoJsonObject;
 
     let map: L.Map;
     let mapElement: HTMLDivElement;
