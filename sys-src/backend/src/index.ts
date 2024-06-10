@@ -4,7 +4,9 @@ import {Analyse} from "./model/datamodel/Analyse";
 import {AnalyseService} from "./model/service/AnalyseService";
 import {UserRepository} from "./model/repository/UserRepository";
 import {AnalyseRepository} from "./model/repository/AnalyseRepository";
-import {name} from "body-parser";
+import {DataRepository} from "./model/repository/DataRepository";
+import {Data} from "./model/datamodel/Data";
+import {DataService} from "./model/service/DataService";
 const bodyParser = require("body-parser")
 
 // 
@@ -87,7 +89,20 @@ app.get('/analyse/all', (req: Request, res: Response): void => {
 
 //get analyse-object by id
 app.post('/analyse/[id]', (req: Request, res: Response): void => {
+    let id: string = req.body.analyseId;
     res.status(200).send(AnalyseRepository.Instance.getAnalysebyId(id))
+});
+
+//get data
+app.post('/data/[id]', (req: Request, res: Response): void => {
+    let id: string = req.body.dataId;
+    res.status(200).send(DataRepository.Instance.getDatabyId(id))
+});
+
+// add data
+app.post('/data/add', (req: Request, res: Response): void => {
+    let geodata : JSON = req.body.geodata;
+    res.status(200).send(new DataService().createData(geodata, req.body.analyseID, req.body.token))
 });
 
 

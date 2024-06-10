@@ -19,7 +19,8 @@
     <MapView data={data}></MapView>
     <AnalysesView></AnalysesView>
     <ProcessView></ProcessView>
-    <ImportPopupView on:importData{}></ImportPopupView>
+    <ImportPopupView on:importData{
+                     }></ImportPopupView>
     <TableView data={data}></TableView>
 </main>
 
