@@ -1,4 +1,4 @@
-<div id="header1">
+<div id="header1" class="bg-background-dark">
     <div id="title1" style="align-content: center">
         {title}
     </div>
@@ -14,12 +14,10 @@
             "title1 button1 button2";
         grid-area: header1;
         color: rgba(255, 255, 255, 1);
-        background-color: rgba(27, 27, 27, 1);
         border-color: rgba(190, 190, 190, 1);
         border-width: 1px;
         border-style: solid;
         border-radius: 7px;
-        margin: 2px;
     }
     #button1{
         background: rgba(77, 79, 8, 1);
@@ -50,11 +48,11 @@
 <script lang="ts">
     import ImportPopupView  from "./ImportPopupView.svelte";
     import {setContext} from "svelte";
+    import {popupView} from "../stores";
     export let title : string = "Geodingens";
     let popupopen : boolean = false;
     const importData = () => {
-        document.getElementById("processes").style.visibility = 'hidden';
-        document.getElementById("importpopup").style.visibility = 'visible';
+        popupView.set('importPopup')
     };
 
     const exportData = () => {

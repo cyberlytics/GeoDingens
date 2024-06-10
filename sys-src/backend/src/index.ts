@@ -2,9 +2,6 @@ import express, { Request, Response } from 'express';
 import {UserService} from "./model/service/UserService";
 const bodyParser = require("body-parser")
 
-// 
-const { spawn } = require("child_process")
-
 // initialize express
 const app = express();
 
@@ -12,6 +9,9 @@ const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 
 const cors = require("cors");
 app.use(cors())
+
+// python processes
+const { spawn } = require("child_process")
 
 // create parsers
 var jsonParser = bodyParser.json() 			// application/json
@@ -54,7 +54,7 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 		pythonProcess.stdin.end();
 
 		// receive results from python process
-		pythonProcess.stdout.on('data', (data:any) => {
+		pythonProcess.stdout.on('data', (data: any) => {
 			res.status(200).send(JSON.parse(data.toString()));
 		});
 	
@@ -63,16 +63,59 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 	}
 });
 
-// listening on port
-app.listen(port, '0.0.0.0', (): void => {
-    console.log(`Server listening on port ${port}`);
+/**
+ * Tries to read a csv as json and returns, what it would look like
+ * Request:     datafile:   The data to read as string in csv-format
+ *              decimal:    The decimal char
+ *              separator:  A column separator
+ *              dataheader: Whether the csv has a header or not
+ * Response:    data:       The sent data converted to a json format
+ *              schema:     The columns of the sent data
+ */
+app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
+    // check request
+    if (req.body === undefined) {
+        res.status(500).send("The request is missing a body");
+    }
+    if (req.body.datafile === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'datafile'")
+    }
+    if (req.body.decimal === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'decimal'")
+    }
+    if (req.body.separator === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'separator'")
+    }
+    if (req.body.dataheader === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'dataheader'")
+    }
+
+    // execute python function
+    const pythonProcess = spawn('python3', ['./src/python/PreviewCsv.py']);
+    pythonProcess.stdin.write(JSON.stringify(req.body));
+    pythonProcess.stdin.end();
+
+    pythonProcess.stdout.on('data', (data: Buffer) => {
+        res.status(200).send(JSON.parse(data.toString()))
+    });
+
+    // error handling
+    pythonProcess.stderr.on('data', (data: Buffer) => {
+        console.error(`stderr: ${data.toString()}`);
+        res.status(500).send(data.toString())
+    });
 });
 
 //add analyse and get new list of all
 app.post('/analyse/add', (req: Request, res: Response): void => {
-    new UserService().createUser().then((result: string) => {
-        res.status(200).json({
-            "token": result
-        });
-    });
+	new UserService().createUser().then((result: string) => {
+		res.status(200).json({
+			"token": result
+		});
+	});
+});
+
+// listening on port
+app.listen(port, '0.0.0.0', (): void => {
+    console.log(`Server listening on port ${port}`);
 });

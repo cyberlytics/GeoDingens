@@ -37,7 +37,10 @@ module.exports = {
                 test: /\.css$/,
                 use: [
                     prod ? MiniCssExtractPlugin.loader : 'style-loader',
-                    'css-loader'
+                    'css-loader',
+                    {
+                        loader: 'postcss-loader'
+                    }
                 ]
             },
             {
