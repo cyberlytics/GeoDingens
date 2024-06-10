@@ -1,6 +1,7 @@
 <script lang="ts">
     import {popupView} from "../stores";
     import Table from "./Table.svelte";
+    import {fly} from "svelte/transition";
 
     export let files;
 
@@ -52,12 +53,41 @@
         }
     }
 
-    const closeimportpopupbutton = () => {
-        popupView.set('')
+    const executeImport = () => {
+        if (decimal !== "" && separator != "" && xColumn != "" && yColumn != "" && header != "" && files && files[0]) {
+            let reader = new FileReader();
+            reader.readAsText(files[0], "UTF-8");
+            reader.onload = function (evt) {
+
+                fetch('http://localhost:3000/Import/csv', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        'csv_as_string': evt.target?.result,
+                        "column_X_coordinate": xColumn,
+                        "column_Y_coordinate": yColumn,
+                        'decimal': decimal,
+                        'separator': separator,
+                        'dataheader': header
+                    })
+                }).then(res => {
+                    // check result
+                    if (res.ok) {
+                        console.log("Data successfully imported");
+                    } else {
+                        console.log("fail");
+                    }
+                }).catch(error => {
+                    console.log("Could not reach server.")
+                });
+            }
+        }
     };
 </script>
 
-<div id="importpopup" class="flex flex-col justify-between h-full gap-3">
+<div id="importpopup" class="flex flex-col justify-between h-full gap-3" transition:fly={{ x: 200, duration: 200 }}>
     <div class="justify-between">
         <p class="mb-5">Importiere hier eine neue Geodaten Datei in einem der verfügbaren Formate (.csv).</p>
         <div>
@@ -153,7 +183,11 @@
         {/if}
     </div>
     <div class="flex flex-row justify-end gap-3">
-        <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark">Speichern</button>
-        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" onclick={() => {popupView.set("processView");}}>Abbrechen</button>
+        {#if previewData && previewData['data'] && previewData['schema'] && yColumn && xColumn && yColumn !== xColumn}
+            <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark" on:click={() => { executeImport(); }}>Speichern</button>
+        {:else}
+            <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
+        {/if}
+        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
     </div>
 </div>
