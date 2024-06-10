@@ -40,6 +40,29 @@ app.get('/session', (req: Request, res: Response): void => {
     });
 });
 
+app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
+	// userinputs need to be valid
+	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
+
+		// execute python function
+		const pythonProcess = spawn('python3', ['./importCSV.py']);
+
+		// send input to python process
+		pythonProcess.stdin.write(req.body.csv_as_string);
+		pythonProcess.stdin.write(req.body.column_X_coordinate);
+		pythonProcess.stdin.write(req.body.column_Y_coordinate);
+		pythonProcess.stdin.end();
+
+		// receive results from python process
+		pythonProcess.stdout.on('data', (data: any) => {
+			res.status(200).send(JSON.parse(data.toString()));
+		});
+
+	} else {
+		res.status(400).send("An error occurred while trying to execute a python function");
+	}
+});
+
 /**
  * Tries to read a csv as json and returns, what it would look like
  * Request:     datafile:   The data to read as string in csv-format
