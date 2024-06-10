@@ -14,5 +14,8 @@ export class Analyse{
     get Name(): string {
         return this.name;
     }
+    get Id(): string {
+        return this.id;
+    }
 
 }

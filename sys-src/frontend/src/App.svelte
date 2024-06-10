@@ -8,8 +8,10 @@
     import TableView from "./components/TableView.svelte";
     import ImportPopupView from "./components/ImportPopupView.svelte";
     import { GeoJsonObject } from "geojson";
-
+    //global field for geodata used in table and mapview
     let data: GeoJsonObject;
+
+
 
 </script>
 <main>
@@ -17,7 +19,8 @@
     <MapView data={data}></MapView>
     <AnalysesView></AnalysesView>
     <ProcessView></ProcessView>
-    <ImportPopupView on:updateData{}></ImportPopupView>
+    <ImportPopupView on:importData{
+                     }></ImportPopupView>
     <TableView data={data}></TableView>
 </main>
 

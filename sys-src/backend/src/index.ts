@@ -1,5 +1,12 @@
 import express, { Request, Response } from 'express';
 import {UserService} from "./model/service/UserService";
+import {Analyse} from "./model/datamodel/Analyse";
+import {AnalyseService} from "./model/service/AnalyseService";
+import {UserRepository} from "./model/repository/UserRepository";
+import {AnalyseRepository} from "./model/repository/AnalyseRepository";
+import {DataRepository} from "./model/repository/DataRepository";
+import {Data} from "./model/datamodel/Data";
+import {DataService} from "./model/service/DataService";
 const bodyParser = require("body-parser")
 
 // 
@@ -68,11 +75,34 @@ app.listen(port, '0.0.0.0', (): void => {
     console.log(`Server listening on port ${port}`);
 });
 
-//add analyse and get new list of all
+//add analyse and get id of analyse object
 app.post('/analyse/add', (req: Request, res: Response): void => {
-    new UserService().createUser().then((result: string) => {
-        res.status(200).json({
-            "token": result
-        });
-    });
+   let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token)
+    res.status(200).json(analyse)
+
 });
+
+//get list of all analyses
+app.get('/analyse/all', (req: Request, res: Response): void => {
+    res.status(200).send(UserRepository.Instance.getAll())
+});
+
+//get analyse-object by id
+app.post('/analyse/[id]', (req: Request, res: Response): void => {
+    let id: string = req.body.analyseId;
+    res.status(200).send(AnalyseRepository.Instance.getAnalysebyId(id))
+});
+
+//get data
+app.post('/data/[id]', (req: Request, res: Response): void => {
+    let id: string = req.body.dataId;
+    res.status(200).send(DataRepository.Instance.getDatabyId(id))
+});
+
+// add data
+app.post('/data/add', (req: Request, res: Response): void => {
+    let geodata : JSON = req.body.geodata;
+    res.status(200).send(new DataService().createData(geodata, req.body.analyseID, req.body.token))
+});
+
+
