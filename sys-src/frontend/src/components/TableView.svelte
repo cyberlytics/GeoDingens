@@ -42,8 +42,8 @@
 </style>
 
 <script lang="ts">
-    export let data;
-    $: {
+    //export let data;
+    /*$: {
         // extract features object from data
         var features = data.features;
         
@@ -100,5 +100,5 @@
             // increase increment for rows
             iterator_row = iterator_row + 1;
         }
-    }
+    }*/
 </script>
