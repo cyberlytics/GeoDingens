@@ -13,7 +13,7 @@
     let selectedProcess: processType;
 </script>
 
-<div class="h-full flex flex-col gap-5" transition:fly={{ x: 200, duration: 200 }}>
+<div class="h-full flex flex-col gap-5" in:fly={{ x: 200, duration: 200, delay: 200 }} out:fly={{ x: 200, duration: 200 }}>
     <select bind:value={selectedProcess}
             class="grow-0 block w-full rounded-xl border-solid border-background-light h-6 text-text-dark py-0 box-border">
         {#each Object.values(processType) as type}

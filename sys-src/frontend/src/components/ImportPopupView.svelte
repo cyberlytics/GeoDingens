@@ -92,7 +92,7 @@
     };
 </script>
 
-<div id="importpopup" class="flex flex-col justify-between h-full gap-3" transition:fly={{ x: 200, duration: 200 }}>
+<div id="importpopup" class="flex flex-col justify-between h-full gap-3" in:fly={{ x: 200, duration: 200, delay: 200 }} out:fly={{ x: 200, duration: 200 }}>
     <div class="justify-between">
         <p class="mb-5">Importiere hier eine neue Geodaten Datei in einem der verfügbaren Formate (.csv).</p>
         <div>
