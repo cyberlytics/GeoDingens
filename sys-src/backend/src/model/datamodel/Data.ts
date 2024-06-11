@@ -17,7 +17,4 @@ export class Data{
     get Id () : string {
         return this.id;
     }
-
-
-
 }

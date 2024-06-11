@@ -5,7 +5,6 @@ import {AnalyseService} from "./model/service/AnalyseService";
 import {UserRepository} from "./model/repository/UserRepository";
 import {AnalyseRepository} from "./model/repository/AnalyseRepository";
 import {DataRepository} from "./model/repository/DataRepository";
-import {Data} from "./model/datamodel/Data";
 import {DataService} from "./model/service/DataService";
 const bodyParser = require("body-parser")
 
@@ -47,6 +46,16 @@ app.get('/session', (req: Request, res: Response): void => {
     });
 });
 
+/**
+ * Converts a csv string into geojson format and stores it in a DataRepository
+ * Request:     sessiontoken:           Token to identify the user sending the data
+ *              csv_as_string:          The content of the csv file to import
+ *              column_x_coordinate:    The column containing x-coordinates
+ *              column_y_coordinate:    The column containing y-coordinates
+ *              decimal:
+ *              separator:
+ *              dataheader:             Whether the file has a header or not ['true', 'false']
+ */
 app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 	// userinputs need to be valid 
 	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
@@ -136,6 +145,36 @@ app.post('/data/[id]', (req: Request, res: Response): void => {
     let id: string = req.body.dataId;
     res.status(200).send(DataRepository.Instance.getDatabyId(id))
 });
+
+/**
+ * Returns the columns of a datasource
+ * request:     sessiontoken:       The token applied to a specific user. Used as identification
+ * response:    schema:             The columns of the datasource as list of strings
+ */
+app.post('/data/:dataId/schema', jsonParser,  async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // dummy solution
+    res.status(200).json({ "schema" : [
+        { "name" : "X" },
+        { "name" : "Y" },
+        { "name" : "Nutzung" },
+        { "name" : "Eigentümer" },
+    ]});
+})
 
 // add data
 app.post('/data/add', (req: Request, res: Response): void => {

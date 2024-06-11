@@ -36,4 +36,26 @@ export class UserService {
             resolve(user.Token);
         });
     }
+
+    /**
+     * Checks, if a provided sessiontoken belongs to a user
+     * @param token
+     * @returns True, if there exists a user with given sessiontoken, False if not
+     */
+    public checkSessiontoken(token: string): Promise<boolean> {
+        return new Promise((resolve, reject) => {
+
+            // check, if repositories have been initialized
+            if (UserRepository.Instance === undefined) {
+                new UserRepository();
+            }
+
+            // try to find user with given token
+            const user: User | undefined = UserRepository.Instance.getAll().find(
+                user => user.Token === token
+            );
+
+            resolve(user !== undefined);
+        });
+    }
 }
