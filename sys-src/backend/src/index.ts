@@ -48,7 +48,7 @@ app.get('/session', (req: Request, res: Response): void => {
 });
 
 app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
-	// userinputs need to be valid 
+	// userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
 	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
 		
 		// execute python function
@@ -58,6 +58,9 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 		pythonProcess.stdin.write(req.body.csv_as_string);
 		pythonProcess.stdin.write(req.body.column_X_coordinate);
 		pythonProcess.stdin.write(req.body.column_Y_coordinate);
+        pythonProcess.stdin.write(req.body.decimal);
+        pythonProcess.stdin.write(req.body.separator);
+        pythonProcess.stdin.write(req.body.dataheader);
 		pythonProcess.stdin.end();
 
 		// receive results from python process
