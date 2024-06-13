@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {popupView, token} from "../stores";
+    import {popupView, token, currentAnalysisId} from "../stores";
     import { createEventDispatcher} from "svelte";
 
     const dispatch = createEventDispatcher();
@@ -38,8 +38,33 @@
         console.log("Could not reach server: " + error);
     });
 
+    // send data to server and create this process
     const createProcess = () => {
-        dispatch("processCreated");
+        fetch("http://localhost:3000/process/sort", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                'sessiontoken': $token,
+                'analysisId': $currentAnalysisId,
+                'column': sortByColumn,
+                'order': sortOrder
+            })
+        })
+            .then((response: Response) => {
+                if (response.ok) {
+                    console.log("process created")
+                    dispatch("processCreated");
+                } else {
+                    response.text().then((text: string) => {
+                        console.log("Request was not successfull: " + text);
+                    })
+                }
+            })
+            .catch((error: string) => {
+                console.log("Could not reach server: " + error);
+            });
     }
 
 </script>
