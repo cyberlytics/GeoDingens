@@ -45,7 +45,7 @@
 <script lang="ts">
     export let data;
     /*
-    $: {
+    //$: {
         // extract features object from data
         var features = data.features;
         
