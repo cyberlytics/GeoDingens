@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {popupView} from "../stores";
+    import {popupView, token, currentAnalysisId} from "../stores";
     import Table from "./Table.svelte";
     import {fly} from "svelte/transition";
     import { createEventDispatcher} from "svelte";
@@ -62,6 +62,37 @@
             reader.readAsText(files[0], "UTF-8");
             reader.onload = function (evt) {
 
+                // first, create a new analysis and store the analysis' id in the corresponding svelte store
+                fetch('http://localhost:3000/analyse/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        'token': $token,
+                        'name': files[0].name
+                    })
+                }).then((response: Response) => {
+                    if (response.ok) {
+                        response.json().then((result: any) => {
+
+                            if (!result || !result.id) {
+                                console.log("Response has an unexpected format");
+                                return;
+                            }
+                            currentAnalysisId.set(result.id.toString());
+                            dispatch('analysisCreated');
+                        })
+                    } else {
+                        response.text().then((text: string) => {
+                            console.log("Request was not successfull: " + text);
+                        })
+                    }
+                }).catch((error: string) => {
+                    console.log("Could not reach server: " + error);
+                })
+
+                // then, send the content of the csv to the server
                 fetch('http://localhost:3000/Import/csv', {
                     method: 'POST',
                     headers: {

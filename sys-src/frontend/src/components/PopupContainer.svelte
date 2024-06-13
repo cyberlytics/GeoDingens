@@ -7,7 +7,7 @@
         {:else if $popupView === 'createProcessPopup'}
             <CreateProcessPopup class="h-full" on:processCreated={() => { dispatch('dataChange') }}/>
         {:else if $popupView === 'importPopup'}
-            <ImportPopupView class="h-full" on:dataImport={() => { dispatch('dataChange') }}/>
+            <ImportPopupView class="h-full" on:dataImport={() => { dispatch('dataChange') }} on:analysisCreated={() => { dispatch('dataChange') }}/>
         {:else}
             <div></div>
         {/if}
