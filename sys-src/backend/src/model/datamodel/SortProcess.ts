@@ -14,6 +14,7 @@ import {Analyse} from "./Analyse";
  */
 export class SortProcess extends Process{
 
+    private type: string = "sort"   // needed for frontend code to recognize type of process
     private column: string;
     private order: Order;
 

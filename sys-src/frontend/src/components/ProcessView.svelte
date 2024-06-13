@@ -1,21 +1,38 @@
 <script lang="ts">
     import ProcessUserControl from "./process/ProcessUserControl.svelte";
-    import {popupView} from "../stores";
+    import {currentAnalysisId, popupView, token} from "../stores";
     import {fly} from "svelte/transition";
 
     let processes: JSON;
 
-    // dummy processes, to be replaced by fetch
-    processes = { "processes" : [
-            {   "id" : "1234",
-                "type" : "sort",
-                "column" : "Elevation",
-                "order" : "descending" },
-            {   "id" : "1235",
-                "type" : "sort",
-                "column" : "X",
-                "order" : "ascending" }
-        ]};
+    // fetch all processes assigned to current analysis
+    $: {
+        if ($currentAnalysisId != "") {
+            fetch('http://localhost:3000/process/all/' + $currentAnalysisId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    'sessiontoken': $token,
+                })
+            }).then((response: Response) => {
+                if (!response.ok) {
+                    response.text().then((text: string) => {
+                        console.log("Request was not successfull: " + text);
+                    })
+                    return;
+                }
+
+                response.json().then((result: any) => {
+                    processes = result;
+                })
+            }).catch((error: string) => {
+                console.log("Could not reach server: " + error);
+            })
+        }
+    }
+
 </script>
 
 <div class="flex flex-col justify-stretch w-full h-full" in:fly={{ x: 200, duration: 200, delay: 200 }} out:fly={{ x: 200, duration: 200 }}>
@@ -30,9 +47,11 @@
         <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0">
         </div>
         <div class="flex flex-col overflow-y-scroll left-0 right-0 absolute top-0 bottom-0 ml-2.5 pr-1">
-            {#each processes.processes as process}
+            {#if processes}
+            {#each processes as process}
                 <ProcessUserControl processData={process}></ProcessUserControl>
             {/each}
+            {/if}
         </div>
     </div>
     <div class="flex-none flex flex-row justify-stretch items-center px-2.5 pt-2.5 relative">

@@ -8,6 +8,7 @@ import {DataRepository} from "./model/repository/DataRepository";
 import {DataService} from "./model/service/DataService";
 import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
+import {IProcess} from "./model/datamodel/IProcess";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -234,6 +235,37 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
     await new ProcessService().addProcess(process);
 
     res.status(200).send();
+});
+
+/**
+ * Finds and sends back all processes assigned to a given analysisId
+ * Request:     sessiontoken:   The token applied to a specific user. Used as identification
+ * Response:    All processes assigned to given analysisId as JSON
+ */
+app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.params.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    new ProcessService().getProcessesForAnalysis(req.params.analysisId).then((processes: IProcess[]) => {
+        res.status(200).json(processes);
+    });
 });
 
 
