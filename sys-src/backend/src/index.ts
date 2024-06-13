@@ -6,6 +6,8 @@ import {UserRepository} from "./model/repository/UserRepository";
 import {AnalyseRepository} from "./model/repository/AnalyseRepository";
 import {DataRepository} from "./model/repository/DataRepository";
 import {DataService} from "./model/service/DataService";
+import {SortProcess} from "./model/datamodel/SortProcess";
+import {ProcessService} from "./model/service/ProcessService";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -123,7 +125,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
 });
 
 //add analyse and get id of analyse object
-app.post('/analyse/add', (req: Request, res: Response): void => {
+app.post('/analyse/add', jsonParser, (req: Request, res: Response): void => {
    let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token)
     res.status(200).json(analyse)
 
@@ -180,6 +182,58 @@ app.post('/data/:dataId/schema', jsonParser,  async (req: Request, res: Response
 app.post('/data/add', (req: Request, res: Response): void => {
     let geodata : JSON = req.body.geodata;
     res.status(200).send(new DataService().createData(geodata, req.body.analyseID, req.body.token))
+});
+
+/**
+ * Adds a new process of type 'sort' to an existing analysis
+ * Request:     sessiontoken:   The token applied to a specific user. Used as identification
+ *              analysisId:     The id of the analysis, the new process shall be assigned to
+ *              column:         The column, by which the data will be sorted
+ *              order:          ['ascending', 'descending']. The order of sorting
+ * Response:
+ */
+app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    if (req.body.analysisId === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'analysisId'");
+    }
+    if (req.body.column === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'column'");
+    }
+    if (req.body.order === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'order'");
+    }
+    if (req.body.order !== "ascending" && req.body.order !== "descending") {
+        res.status(500).send("The request's value 'order' is not one of the allowed values ['ascending', 'descending']");
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.body.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    // create new process and append to repository
+    let process: SortProcess = new SortProcess(
+        await new AnalyseService().getAnalysisById(req.body.analysisId),
+        req.body.column,
+        req.body.order);
+    await new ProcessService().addProcess(process);
+
+    res.status(200).send();
 });
 
 
