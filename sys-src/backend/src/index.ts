@@ -9,6 +9,7 @@ import {DataService} from "./model/service/DataService";
 import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
 import {IProcess} from "./model/datamodel/IProcess";
+import {Data} from "./model/datamodel/Data";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -154,7 +155,7 @@ app.post('/data/[id]', (req: Request, res: Response): void => {
  * request:     sessiontoken:       The token applied to a specific user. Used as identification
  * response:    schema:             The columns of the datasource as list of strings
  */
-app.post('/data/:dataId/schema', jsonParser,  async (req: Request, res: Response): Promise<void> => {
+app.post('/data/:analysisId/schema', jsonParser,  async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
         console.log(req)
@@ -170,13 +171,16 @@ app.post('/data/:dataId/schema', jsonParser,  async (req: Request, res: Response
         return;
     }
 
-    // dummy solution
-    res.status(200).json({ "schema" : [
-        { "name" : "X" },
-        { "name" : "Y" },
-        { "name" : "Nutzung" },
-        { "name" : "Eigentümer" },
-    ]});
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.params.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    new DataService().getDataForAnalysis(req.params.analysisId).then((data: Data) => {
+        res.status(200).send(data.Columns);
+    }).catch((error: string) => {
+        res.status(500).send("No data for analysis with id " + req.params.analysisId + " found");
+    });
 })
 
 // add data

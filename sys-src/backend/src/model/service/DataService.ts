@@ -32,11 +32,11 @@ export class DataService {
 
     /**
      * Finds the data that is assigned to a given {@link Analyse}.
-     * @param analysis
+     * @param analysisId
      * @returns         A Promise either resolved with the data assigned to the given {@link Analyse} or rejected,
      *                  if there is no data assigned to the {@link Analyse}.
      */
-    public getDataForAnalysis (analysis: Analyse): Promise<Data> {
+    public getDataForAnalysis (analysisId: string): Promise<Data> {
         return new Promise((resolve, reject) => {
 
             // check, if repositories have been initialized
@@ -44,12 +44,13 @@ export class DataService {
                 new DataRepository();
             }
 
-            let data: Data | undefined = DataRepository.Instance.getAll().find(data => data.Analyse == analysis);
+            let data: Data | undefined = DataRepository.Instance.getAll().find(data => data.Analyse.Id === analysisId);
 
             if (data !== undefined) {
                 resolve(data);
+            } else {
+                reject();
             }
-            reject();
         });
     }
 }

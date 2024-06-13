@@ -10,7 +10,7 @@
     let sortOrder: string = "ascending";
 
     // fetch columns from server
-    fetch("http://localhost:3000/data/1234/schema", {
+    fetch("http://localhost:3000/data/" + $currentAnalysisId + "/schema", {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -21,7 +21,9 @@
     .then((response: Response) => {
 
         if (!response.ok) {
-            console.log("Request was not successfull");
+            response.text().then((text: string) => {
+                console.log("Request was not successfull: " + text);
+            });
             return;
         }
         response.json().then((result) => {
@@ -30,7 +32,7 @@
                 console.log("Response not formatted as expected");
                 return;
             }
-
+            console.log(columns);
             columns = result.schema;
         });
 
