@@ -17,4 +17,17 @@ export class Data{
     get Id () : string {
         return this.id;
     }
+
+    get Analyse (): Analyse {
+        return this.analyse;
+    }
+
+    get Columns (): string[] {
+        if (this.geodata.hasOwnProperty("schema")) {
+            // @ts-ignore
+            return this.geodata["schema"].map(item => item.name);
+        }
+
+        return [];
+    }
 }

@@ -19,7 +19,7 @@ export class UserService {
      * Creates a new user and appends it into the repository
      * @return {Promise<string>} The session token of the new user
      */
-    public createUser(): Promise<string> {
+    public async createUser(): Promise<string> {
         return new Promise((resolve, reject) => {
 
             // check, if repositories have been initialized
@@ -42,7 +42,7 @@ export class UserService {
      * @param token
      * @returns True, if there exists a user with given sessiontoken, False if not
      */
-    public checkSessiontoken(token: string): Promise<boolean> {
+    public async checkSessiontoken(token: string): Promise<boolean> {
         return new Promise((resolve, reject) => {
 
             // check, if repositories have been initialized
