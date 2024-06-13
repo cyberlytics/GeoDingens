@@ -43,8 +43,12 @@
 
 <script lang="ts">
     export let data;
-    /*
-    //$: {
+    
+    $: {
+        // return if data is undefined
+        if (data == undefined) {
+            return;
+        }
         // extract features object from data
         var features = data.features;
         
@@ -102,5 +106,5 @@
             iterator_row = iterator_row + 1;
         }
     }
-    */
+    data = undefined;
 </script>
