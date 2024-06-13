@@ -85,7 +85,6 @@ dataheader = sys.stdin.read()
 # execute the import function on the csv_string
 try :
     result = importCSV(csv_string, x_column, y_column)
-
     # return result when success
     print(result)
 except Exception as e:
