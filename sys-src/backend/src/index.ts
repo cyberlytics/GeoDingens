@@ -61,7 +61,7 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
         pythonProcess.stdin.write(req.body.decimal);
         pythonProcess.stdin.write(req.body.separator);
         pythonProcess.stdin.write(req.body.dataheader);
-		pythonProcess.stdin.end();
+        pythonProcess.stdin.end();
 
 		// receive results from python process
 		pythonProcess.stdout.on('data', (data: any) => {
