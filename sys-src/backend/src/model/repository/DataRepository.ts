@@ -65,7 +65,7 @@ export class DataRepository implements IRepository<Data> {
                 return element
             }
         }
-        return new Data( JSON, new Analyse("",new User()), new User());
+        return new Data( JSON, new User());
     }
 
 

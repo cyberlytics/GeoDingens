@@ -10,6 +10,7 @@
     //global field for geodata used in table and mapview
     let data: GeoJsonObject;
 
+
 </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />

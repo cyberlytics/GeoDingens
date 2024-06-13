@@ -42,10 +42,11 @@
 </style>
 
 <script lang="ts">
-    export let data;
+    //export let data;
+    /*
     $: {
         // extract features object from data
-        var features = data.features;
+        var features : JSON = data.features;
         
         // get dom element for the table
         var table: HTMLTableElement = <HTMLTableElement> document.getElementById("table1");
@@ -101,4 +102,6 @@
             iterator_row = iterator_row + 1;
         }
     }
+
+     */
 </script>

@@ -115,24 +115,24 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
 
 //add analyse and get id of analyse object
 app.post('/analyse/add', (req: Request, res: Response): void => {
-   let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token)
+   let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token, req.body.geodata)
     res.status(200).json(analyse)
 
 });
 
 //get list of all analyses
 app.get('/analyse/all', (req: Request, res: Response): void => {
-    res.status(200).send(UserRepository.Instance.getAll())
+    res.status(200).send(AnalyseRepository.Instance.getAll())
 });
 
 //get analyse-object by id
-app.post('/analyse/[id]', (req: Request, res: Response): void => {
+app.post('/analyse/id', (req: Request, res: Response): void => {
     let id: string = req.body.analyseId;
     res.status(200).send(AnalyseRepository.Instance.getAnalysebyId(id))
 });
 
 //get data
-app.post('/data/[id]', (req: Request, res: Response): void => {
+app.post('/data/id', (req: Request, res: Response): void => {
     let id: string = req.body.dataId;
     res.status(200).send(DataRepository.Instance.getDatabyId(id))
 });
@@ -140,7 +140,7 @@ app.post('/data/[id]', (req: Request, res: Response): void => {
 // add data
 app.post('/data/add', (req: Request, res: Response): void => {
     let geodata : JSON = req.body.geodata;
-    res.status(200).send(new DataService().createData(geodata, req.body.analyseID, req.body.token))
+    res.status(200).send(new DataService().createData(geodata, req.body.token))
 });
 
 
