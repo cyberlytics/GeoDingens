@@ -8,7 +8,7 @@ import {User} from "../datamodel/User";
 export class AnalyseRepository implements IRepository<Analyse> {
 
     // singleton
-    private static instance: AnalyseRepository;
+    protected static instance: AnalyseRepository;
 
     private analyses: Analyse[];
 

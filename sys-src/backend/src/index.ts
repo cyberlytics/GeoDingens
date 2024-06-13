@@ -5,8 +5,11 @@ import {AnalyseService} from "./model/service/AnalyseService";
 import {UserRepository} from "./model/repository/UserRepository";
 import {AnalyseRepository} from "./model/repository/AnalyseRepository";
 import {DataRepository} from "./model/repository/DataRepository";
-import {Data} from "./model/datamodel/Data";
 import {DataService} from "./model/service/DataService";
+import {SortProcess} from "./model/datamodel/SortProcess";
+import {ProcessService} from "./model/service/ProcessService";
+import {IProcess} from "./model/datamodel/IProcess";
+import {Data} from "./model/datamodel/Data";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -47,6 +50,16 @@ app.get('/session', (req: Request, res: Response): void => {
     });
 });
 
+/**
+ * Converts a csv string into geojson format and stores it in a DataRepository
+ * Request:     sessiontoken:           Token to identify the user sending the data
+ *              csv_as_string:          The content of the csv file to import
+ *              column_x_coordinate:    The column containing x-coordinates
+ *              column_y_coordinate:    The column containing y-coordinates
+ *              decimal:
+ *              separator:
+ *              dataheader:             Whether the file has a header or not ['true', 'false']
+ */
 app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 	// userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
 	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
@@ -122,7 +135,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
 });
 
 //add analyse and get id of analyse object
-app.post('/analyse/add', (req: Request, res: Response): void => {
+app.post('/analyse/add', jsonParser, (req: Request, res: Response): void => {
    let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token)
     res.status(200).json(analyse)
 
@@ -145,10 +158,126 @@ app.post('/data/[id]', (req: Request, res: Response): void => {
     res.status(200).send(DataRepository.Instance.getDatabyId(id))
 });
 
+/**
+ * Returns the columns of a datasource
+ * request:     sessiontoken:       The token applied to a specific user. Used as identification
+ * response:    schema:             The columns of the datasource as list of strings
+ */
+app.post('/data/:analysisId/schema', jsonParser,  async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.params.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    new DataService().getDataForAnalysis(req.params.analysisId).then((data: Data) => {
+        res.status(200).send(data.Columns);
+    }).catch((error: string) => {
+        res.status(500).send("No data for analysis with id " + req.params.analysisId + " found");
+    });
+})
+
 // add data
 app.post('/data/add', (req: Request, res: Response): void => {
     let geodata : JSON = req.body.geodata;
     res.status(200).send(new DataService().createData(geodata, req.body.analyseID, req.body.token))
+});
+
+/**
+ * Adds a new process of type 'sort' to an existing analysis
+ * Request:     sessiontoken:   The token applied to a specific user. Used as identification
+ *              analysisId:     The id of the analysis, the new process shall be assigned to
+ *              column:         The column, by which the data will be sorted
+ *              order:          ['ascending', 'descending']. The order of sorting
+ * Response:
+ */
+app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    if (req.body.analysisId === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'analysisId'");
+    }
+    if (req.body.column === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'column'");
+    }
+    if (req.body.order === undefined) {
+        res.status(500).send("The request's body is missing the key-pair 'order'");
+    }
+    if (req.body.order !== "ascending" && req.body.order !== "descending") {
+        res.status(500).send("The request's value 'order' is not one of the allowed values ['ascending', 'descending']");
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.body.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    // create new process and append to repository
+    let process: SortProcess = new SortProcess(
+        await new AnalyseService().getAnalysisById(req.body.analysisId),
+        req.body.column,
+        req.body.order);
+    await new ProcessService().addProcess(process);
+
+    res.status(200).send();
+});
+
+/**
+ * Finds and sends back all processes assigned to a given analysisId
+ * Request:     sessiontoken:   The token applied to a specific user. Used as identification
+ * Response:    All processes assigned to given analysisId as JSON
+ */
+app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.params.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    new ProcessService().getProcessesForAnalysis(req.params.analysisId).then((processes: IProcess[]) => {
+        res.status(200).json(processes);
+    });
 });
 
 

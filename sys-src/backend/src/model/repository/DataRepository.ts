@@ -15,7 +15,7 @@ import {Analyse} from "../datamodel/Analyse";
 export class DataRepository implements IRepository<Data> {
 
     // singleton
-    private static instance: DataRepository;
+    protected static instance: DataRepository;
 
     private datalist: Data[];
 

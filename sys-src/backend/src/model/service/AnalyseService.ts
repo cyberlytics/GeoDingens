@@ -31,5 +31,38 @@ export class AnalyseService {
             return analyse;
             }
 
+    /**
+     * Searches all existing analysis for given id and returns whether one is found or not
+     * @param analysisId
+     * @returns If an analysis with given id exists or not
+     */
+    public async checkAnalysisExists(analysisId: string): Promise<boolean> {
+        return new Promise((resolve, reject) => {
 
+            // check, if repository has been initialized
+            if (AnalyseRepository.Instance === undefined) {
+                new AnalyseRepository();
+            }
+
+            resolve(AnalyseRepository.Instance.getAll().find(analysis => analysis.Id === analysisId) !== undefined);
+        });
+    }
+
+    /**
+     * Returns the analysis matching the given analysisId
+     * @requires checkAnalysisExists(analysisId)
+     * @param analysisId
+     * @returns The matching analysis
+     */
+    public async getAnalysisById(analysisId: string): Promise<Analyse> {
+        return new Promise((resolve, reject) => {
+
+            // check, if repository has been initialized
+            if (AnalyseRepository.Instance === undefined) {
+                new AnalyseRepository();
+            }
+
+            resolve(AnalyseRepository.Instance.getAnalysebyId(analysisId));
+        });
+    }
 }

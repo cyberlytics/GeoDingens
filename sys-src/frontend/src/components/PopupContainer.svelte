@@ -2,10 +2,12 @@
     <h2 class="text-text text-xl mb-5 ">{title}</h2>
     <div class="grow">
         <!-- component routing using svelte stores -->
-        {#if $popupView === 'processesView'}
-            <div></div>
+        {#if $popupView === 'processView'}
+            <ProcessView class="h-full"></ProcessView>
+        {:else if $popupView === 'createProcessPopup'}
+            <CreateProcessPopup class="h-full" on:processCreated={() => { dispatch('dataChange') }}/>
         {:else if $popupView === 'importPopup'}
-            <ImportPopupView class="h-full" on:dataImport={() => { dispatch('dataChange') }}/>
+            <ImportPopupView class="h-full" on:dataImport={() => { dispatch('dataChange') }} on:analysisCreated={() => { dispatch('dataChange') }}/>
         {:else}
             <div></div>
         {/if}
@@ -26,16 +28,21 @@
 
     import {popupView} from "../stores";
     import ImportPopupView from "./ImportPopupView.svelte";
-    import {createEventDispatcher} from "svelte";     // component routing
+    import {createEventDispatcher} from "svelte";
+    import CreateProcessPopup from "./CreateProcessPopup.svelte";
+    import ProcessView from "./ProcessView.svelte";     // component routing
 
     const dispatch = createEventDispatcher();
 
-    let title: string = "j";
+    let title: string = "";
 
     // set title based on value of popupView
     $: switch ($popupView) {
-            case "processesView":
+            case "processView":
                 title = "Prozesse";
+                break;
+        case "createProcessPopup":
+                title = "Prozess anlegen";
                 break;
             case "importPopup":
                 title = "Datenimport";

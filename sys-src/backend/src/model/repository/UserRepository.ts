@@ -13,7 +13,7 @@ import {User} from "../datamodel/User";
 export class UserRepository implements IRepository<User> {
 
     // singleton
-    private static instance: UserRepository;
+    protected static instance: UserRepository;
 
     private users: User[];
 

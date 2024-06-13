@@ -1,26 +1,69 @@
-<div id="processes">
-    <p id="title2">Prozesse</p>
+<script lang="ts">
+    import ProcessUserControl from "./process/ProcessUserControl.svelte";
+    import {currentAnalysisId, popupView, token} from "../stores";
+    import {fly} from "svelte/transition";
 
+    let processes: JSON;
+
+    // fetch all processes assigned to current analysis
+    $: {
+        if ($currentAnalysisId != "") {
+            fetch('http://localhost:3000/process/all/' + $currentAnalysisId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    'sessiontoken': $token,
+                })
+            }).then((response: Response) => {
+                if (!response.ok) {
+                    response.text().then((text: string) => {
+                        console.log("Request was not successfull: " + text);
+                    })
+                    return;
+                }
+
+                response.json().then((result: any) => {
+                    processes = result;
+                })
+            }).catch((error: string) => {
+                console.log("Could not reach server: " + error);
+            })
+        }
+    }
+
+</script>
+
+<div class="flex flex-col justify-stretch w-full h-full" in:fly={{ x: 200, duration: 200, delay: 200 }} out:fly={{ x: 200, duration: 200 }}>
+    <div class="flex-none px-2.5 pb-2.5 relative">
+        <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0"></div>
+        <div class="rounded-lg bg-background-light hover:bg-highlight-light border border-stroke flex flex-row items-center justify-start gap-3 z-10 relative">
+            <button class="material-symbols-outlined text-success hover:bg-highlight-dark rounded-lg p-1">upload</button>
+            <p>FestpunkteOTH.csv</p>
+        </div>
+    </div>
+    <div class="block h-full flex-1 relative">
+        <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0">
+        </div>
+        <div class="flex flex-col overflow-y-scroll left-0 right-0 absolute top-0 bottom-0 ml-2.5 pr-1">
+            {#if processes}
+            {#each processes as process}
+                <ProcessUserControl processData={process}></ProcessUserControl>
+            {/each}
+            {/if}
+        </div>
+    </div>
+    <div class="flex-none flex flex-row justify-stretch items-center px-2.5 pt-2.5 relative">
+        <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0"></div>
+        <div class="grow rounded-lg bg-background-light hover:bg-highlight-light border border-stroke flex flex-row items-center justify-start gap-3 relative">
+            <button class="material-symbols-outlined text-warn hover:bg-highlight-dark rounded-lg p-1">download</button>
+            <p>FestpunkteOTH.csv</p>
+        </div>
+        <button class="material-symbols-outlined text-success hover:bg-background-light rounded-lg p-1 mx-3"
+                on:click={ () => { popupView.set("createProcessPopup") }}>add_circle</button>
+    </div>
 </div>
 
 <style>
-    #processes{
-        border-color: rgba(190, 190, 190, 1);
-        border-width: 1px;
-        border-style: solid;
-        border-radius: 7px;
-        overflow: scroll;
-    }
-    #title2{
-        margin: 9px;
-        color: white;
-        font-size: large;
-    }
-
 </style>
-
-<script lang="ts">
-    import { getContext } from 'svelte';
-    const data = getContext('ProcessVisibility');
-
-</script>
