@@ -43,6 +43,7 @@
 
 <script lang="ts">
     export let data;
+    /*
     $: {
         // extract features object from data
         var features = data.features;
@@ -101,4 +102,5 @@
             iterator_row = iterator_row + 1;
         }
     }
+    */
 </script>
