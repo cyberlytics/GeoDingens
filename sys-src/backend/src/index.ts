@@ -65,7 +65,12 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 
 		// receive results from python process
 		pythonProcess.stdout.on('data', (data: any) => {
-			res.status(200).send(JSON.parse(data.toString()));
+            // send exception, that was found in the python code
+            if (data.toString().slice(0, 10) == "Exception!") {
+                res.status(400).send(data.toString());
+            } else {
+                res.status(200).send(JSON.parse(data.toString()));
+            }
 		});
 	
 	} else {
