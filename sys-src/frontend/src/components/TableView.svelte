@@ -1,4 +1,4 @@
-<div id="datatable">
+<div id="datatable" class="bg-background-dark">
     <table id="table1">
         <thead>
             <tr id="firstrow">
@@ -37,15 +37,18 @@
         border-width: 1px;
         border-style: solid;
         border-radius: 7px;
-        margin: 5px;
         overflow: scroll;
     }
 </style>
 
 <script lang="ts">
     export let data;
-    /*
-    //$: {
+    
+    $: {
+        // return if data is undefined
+        if (data == undefined) {
+            return;
+        }
         // extract features object from data
         var features = data.features;
         
@@ -103,5 +106,5 @@
             iterator_row = iterator_row + 1;
         }
     }
-    */
+    data = undefined;
 </script>
