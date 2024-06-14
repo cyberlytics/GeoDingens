@@ -1,18 +1,18 @@
 <div id="datatable" class="bg-background-dark">
     <table id="table1">
         <thead>
-            <tr id="firstrow">
-                <th>Spalte 1</th>
-                <th>Spalte 2</th>
-                <th>Spalte 3</th>
-                <th>Spalte 4</th>
-                <th>Spalte 5</th>
-                <th>Spalte 6</th>
-                <th>Spalte 7</th>
-                <th>Spalte 8</th>
-                <th>Spalte 9</th>
-                <th>Spalte 10</th>
-            </tr>
+        <tr id="firstrow">
+            <th>Spalte 1</th>
+            <th>Spalte 2</th>
+            <th>Spalte 3</th>
+            <th>Spalte 4</th>
+            <th>Spalte 5</th>
+            <th>Spalte 6</th>
+            <th>Spalte 7</th>
+            <th>Spalte 8</th>
+            <th>Spalte 9</th>
+            <th>Spalte 10</th>
+        </tr>
         </thead>
     </table>
 </div>
@@ -43,7 +43,6 @@
 
 <script lang="ts">
     export let data;
-
     $: {
         // return if data is undefined
         if (data != undefined) {
@@ -106,5 +105,8 @@
             }
         }
     }
+
     data = undefined;
+
+
 </script>

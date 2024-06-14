@@ -5,11 +5,11 @@ import {AnalyseService} from "./model/service/AnalyseService";
 import {UserRepository} from "./model/repository/UserRepository";
 import {AnalyseRepository} from "./model/repository/AnalyseRepository";
 import {DataRepository} from "./model/repository/DataRepository";
+import {Data} from "./model/datamodel/Data";
 import {DataService} from "./model/service/DataService";
 import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
 import {IProcess} from "./model/datamodel/IProcess";
-import {Data} from "./model/datamodel/Data";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -136,7 +136,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
 
 //add analyse and get id of analyse object
 app.post('/analyse/add', jsonParser, (req: Request, res: Response): void => {
-   let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token)
+   let analyse: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token, req.body.dataId)
     res.status(200).json(analyse)
 
 });
@@ -194,7 +194,7 @@ app.post('/data/:analysisId/schema', jsonParser,  async (req: Request, res: Resp
 // add data
 app.post('/data/add', (req: Request, res: Response): void => {
     let geodata : JSON = req.body.geodata;
-    res.status(200).send(new DataService().createData(geodata, req.body.analyseID, req.body.token))
+    res.status(200).send(new DataService().createData(geodata, req.body.token))
 });
 
 /**
@@ -285,3 +285,5 @@ app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Resp
 app.listen(port, '0.0.0.0', (): void => {
     console.log(`Server listening on port ${port}`);
 });
+
+module.exports = app;

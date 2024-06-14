@@ -3,11 +3,20 @@ import {DataService} from "../../../model/service/DataService";
 import {Data} from "../../../model/datamodel/Data";
 import {Analyse} from "../../../model/datamodel/Analyse";
 import {User} from "../../../model/datamodel/User";
+import {AnalyseRepository} from "../../../model/repository/AnalyseRepository";
 
 class MockDataRepository extends DataRepository {
     static resetInstance() {
         if (DataRepository.instance) {
             DataRepository.instance = undefined;
+        }
+    }
+}
+
+class MockAnalyseRepository extends AnalyseRepository {
+    static resetInstance() {
+        if (AnalyseRepository.instance) {
+            AnalyseRepository.instance = undefined;
         }
     }
 }
@@ -23,6 +32,7 @@ describe('DataService', () => {
 
     describe('Existing MockDataRepository', () => {
         beforeEach(() => {
+            new AnalyseRepository()
             new MockDataRepository();
             service = new DataService();
         });
@@ -30,13 +40,16 @@ describe('DataService', () => {
         test('Check function getDataForAnalysis with existing analysisId and data to return the correct data', async () => {
             // arrange
             let user = new MockUser();
-            let analysis1 = new Analyse("Analysis1", user);
-            let analysis2 = new Analyse("Analysis2", user);
-            let data1 = new Data({}, analysis1, user);
-            let data2 = new Data({}, analysis2, user);
+            let data1 = new Data({}, user);
+            let data2 = new Data({}, user);
+            let analysis1 = new Analyse("Analysis1", user, data1.Id);
+            let analysis2 = new Analyse("Analysis2", user, data2.Id);
+
 
             MockDataRepository.Instance.create(data1);
             MockDataRepository.Instance.create(data2);
+            MockAnalyseRepository.Instance.create(analysis1);
+            MockAnalyseRepository.Instance.create(analysis2);
 
             // act
             expect.assertions(2);

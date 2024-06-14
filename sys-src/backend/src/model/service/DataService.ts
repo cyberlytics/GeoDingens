@@ -13,19 +13,18 @@ export class DataService {
 
 
     //Creates a new data object and appends it into the repository
-    public createData(geodata: JSON, analyseId : string, token:string): Data {
+    public createData(geodata: JSON, token:string): Data {
         var data : Data
         // check, if repositories have been initialized
         if (DataRepository.Instance === undefined) {
             new DataRepository();
         }
         let user = UserRepository.Instance.getUserbyToken(token);
-        let analyse = AnalyseRepository.Instance.getAnalysebyId(analyseId);
         var analyseRepository: AnalyseRepository = AnalyseRepository.Instance;
 
         // create the new user
 
-        data =  new Data(geodata, analyse, user);
+        data =  new Data(geodata, user);
         DataRepository.Instance.create(data)
         return data;
     }
@@ -40,12 +39,15 @@ export class DataService {
         return new Promise((resolve, reject) => {
 
             // check, if repositories have been initialized
+            if (AnalyseRepository.Instance === undefined) {
+                new AnalyseRepository();
+            }
             if (DataRepository.Instance === undefined) {
                 new DataRepository();
             }
 
-            let data: Data | undefined = DataRepository.Instance.getAll().find(data => data.Analyse.Id === analysisId);
-
+            let dataId: string= AnalyseRepository.Instance.getAnalysebyId(analysisId).GeodataId;
+            let data = DataRepository.Instance.getDatabyId(dataId);
             if (data !== undefined) {
                 resolve(data);
             } else {
