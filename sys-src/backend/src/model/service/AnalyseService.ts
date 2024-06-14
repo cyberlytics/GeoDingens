@@ -22,7 +22,9 @@ export class AnalyseService {
             if (AnalyseRepository.Instance === undefined) {
                 new AnalyseRepository();
             }
-            let user = UserRepository.Instance.getUserbyToken(token);
+
+            //let user = UserRepository.Instance.getUserbyToken(token);
+            let user = new User()
             var analyseRepository: AnalyseRepository = AnalyseRepository.Instance;
 
             // create the new user
