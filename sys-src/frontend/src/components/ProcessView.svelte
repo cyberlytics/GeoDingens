@@ -1,7 +1,8 @@
 <script lang="ts">
     import ProcessUserControl from "./process/ProcessUserControl.svelte";
-    import {currentAnalysisId, popupView, token} from "../stores";
+    import {currentAnalysisId, INotification, notification, popupView, token} from "../stores";
     import {fly} from "svelte/transition";
+    import {NotificationType} from "../NotificationType";
 
     let processes: JSON;
 
@@ -19,8 +20,8 @@
             }).then((response: Response) => {
                 if (!response.ok) {
                     response.text().then((text: string) => {
-                        console.log("Request was not successfull: " + text);
-                    })
+                        notification.set(new INotification(NotificationType.CRITICAL, text));
+                    });
                     return;
                 }
 
@@ -28,7 +29,12 @@
                     processes = result;
                 })
             }).catch((error: string) => {
-                console.log("Could not reach server: " + error);
+                notification.set(
+                    new INotification(
+                        NotificationType.CRITICAL,
+                        "Error 404: Could not connect to server.",
+                    ),
+                );
             })
         }
     }
@@ -39,7 +45,7 @@
     <div class="flex-none px-2.5 pb-2.5 relative">
         <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0"></div>
         <div class="rounded-lg bg-background-light hover:bg-highlight-light border border-stroke flex flex-row items-center justify-start gap-3 z-10 relative">
-            <button class="material-symbols-outlined text-success hover:bg-highlight-dark rounded-lg p-1">upload</button>
+            <button class="material-symbols-outlined text-green hover:bg-highlight-dark rounded-lg p-1">upload</button>
             <p>FestpunkteOTH.csv</p>
         </div>
     </div>
@@ -57,10 +63,10 @@
     <div class="flex-none flex flex-row justify-stretch items-center px-2.5 pt-2.5 relative">
         <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0"></div>
         <div class="grow rounded-lg bg-background-light hover:bg-highlight-light border border-stroke flex flex-row items-center justify-start gap-3 relative">
-            <button class="material-symbols-outlined text-warn hover:bg-highlight-dark rounded-lg p-1">download</button>
+            <button class="material-symbols-outlined text-red hover:bg-highlight-dark rounded-lg p-1">download</button>
             <p>FestpunkteOTH.csv</p>
         </div>
-        <button class="material-symbols-outlined text-success hover:bg-background-light rounded-lg p-1 mx-3"
+        <button class="material-symbols-outlined text-green hover:bg-background-light rounded-lg p-1 mx-3"
                 on:click={ () => { popupView.set("createProcessPopup") }}>add_circle</button>
     </div>
 </div>

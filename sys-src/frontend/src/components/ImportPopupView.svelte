@@ -1,8 +1,9 @@
 <script lang="ts">
-    import {popupView, token, currentAnalysisId} from "../stores";
+    import {popupView, token, currentAnalysisId, notification, INotification} from "../stores";
     import Table from "./Table.svelte";
     import {fly} from "svelte/transition";
     import { createEventDispatcher} from "svelte";
+    import {NotificationType} from "../NotificationType";
 
     const dispatch = createEventDispatcher();
 
@@ -43,14 +44,21 @@
                             if (result.hasOwnProperty("schema") && result.hasOwnProperty("data")) {
                                 previewData = result;
                             } else {
-                                console.log("Returned result does not match the necessary format");
+                                notification.set(new INotification(NotificationType.CRITICAL, "Returned result does not match the necessary format"));
                             }
                         });
                     } else {
-                        console.log(res.body)
+                        response.text().then((text: string) => {
+                            notification.set(new INotification(NotificationType.CRITICAL, text));
+                        });
                     }
                 }).catch(error => {
-                    console.log("Could not reach server.")
+                    notification.set(
+                        new INotification(
+                            NotificationType.CRITICAL,
+                            "Error 404: Could not connect to server.",
+                        ),
+                    );
                 });
             }
         }
@@ -77,19 +85,24 @@
                         response.json().then((result: any) => {
 
                             if (!result || !result.id) {
-                                console.log("Response has an unexpected format");
+                                notification.set(new INotification(NotificationType.CRITICAL, "Response has an unexpected format."));
                                 return;
                             }
                             currentAnalysisId.set(result.id.toString());
                             dispatch('analysisCreated');
                         })
                     } else {
-                        response.text().then((text: string) => {
-                            console.log("Request was not successfull: " + text);
-                        })
+                        res.text().then((text: string) => {
+                            notification.set(new INotification(NotificationType.CRITICAL, text));
+                        });
                     }
                 }).catch((error: string) => {
-                    console.log("Could not reach server: " + error);
+                    notification.set(
+                        new INotification(
+                            NotificationType.CRITICAL,
+                            "Error 404: Could not connect to server.",
+                        ),
+                    );
                 })
 
                 // then, send the content of the csv to the server
@@ -110,16 +123,20 @@
                 }).then(res => {
                     // check result
                     if (res.ok) {
-                        console.log("Data successfully imported");
-
+                        notification.set(new INotification(NotificationType.SUCCESS, "Daten wurden erfolgreich importiert."));
                         dispatch('dataImport');
                     } else {
                         res.text().then((text: string) => {
-                            console.log("Request was not successfull: " + text);
+                            notification.set(new INotification(NotificationType.CRITICAL, text));
                         });
                     }
                 }).catch((error: string) => {
-                    console.log("Could not reach server: " + error);
+                    notification.set(
+                        new INotification(
+                            NotificationType.CRITICAL,
+                            "Error 404: Could not connect to server.",
+                        ),
+                    );
                 });
             }
         }
@@ -156,7 +173,7 @@
             {:else if files[0] && files[0].name.endsWith(".csv")}
                 <div class="flex justify-between mb-5">
                     <div class="col-span-full text-highlight-light grow">{files[0].name}</div>
-                    <button class="material-symbols-outlined text-warn" on:click={() => {
+                    <button class="material-symbols-outlined text-red" on:click={() => {
                         files = undefined;
 
                         decimal = "";
@@ -223,10 +240,10 @@
     </div>
     <div class="flex flex-row justify-end gap-3 z-20">
         {#if previewData && previewData['data'] && previewData['schema'] && yColumn && xColumn && yColumn !== xColumn}
-            <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark" on:click={() => { executeImport(); }}>Speichern</button>
+            <button class="bg-green border-success-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { executeImport(); }}>Speichern</button>
         {:else}
             <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
         {/if}
-        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
+        <button class="bg-red border-warn-dark rounded-md p-1 px-3 hover:bg-red-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
     </div>
 </div>
