@@ -2,6 +2,7 @@ import {AnalyseRepository} from "../../../model/repository/AnalyseRepository";
 import {AnalyseService} from "../../../model/service/AnalyseService";
 import {Analyse} from "../../../model/datamodel/Analyse";
 import {User} from "../../../model/datamodel/User";
+import {UserRepository} from "../../../model/repository/UserRepository";
 
 class MockAnalyseRepository extends AnalyseRepository {
     static resetInstance() {
@@ -22,10 +23,38 @@ describe('AnalyseService', () => {
 
     describe('Existing MockAnalyseRepository', () => {
         beforeEach(() => {
+            new UserRepository()
             new MockAnalyseRepository();
             service = new AnalyseService();
         });
+        test('Test, if the analyse has a name', () => {
+            let testname = "Testname"
+            let token = "Testtoken"
+            let dataId = "Testdaten01"
+            // act
+            let analyse = service.createAnalyse(testname, token, dataId)
+            expect(analyse.Name).toBeDefined();
+            expect(typeof analyse.Name).toBe('string');
+        });
 
+        test('Test, if the analyse has the dataId', () => {
+            let testname = "Testname"
+            let token = "Testtoken"
+            let testdataId = "Testdaten01"
+            // act
+            let analyse = service.createAnalyse(testname, token, testdataId)
+            expect(analyse.GeodataId).toBeDefined();
+            expect(typeof analyse.GeodataId).toBe('string');
+        });
+        test('Test, if the analyse has a string Guid', () => {
+            let testname = "Testname"
+            let token = "Testtoken"
+            let testdataId = "Testdaten01"
+            // act
+            let analyse = service.createAnalyse(testname, token, testdataId)
+            expect(analyse.Id).toBeDefined();
+            expect(typeof analyse.Id).toBe('string');
+        });
         test('Check correct true-positive return value of checkAnalysisExists()', async () => {
             // arrange
             let analysis1 = new Analyse("Analysis1", new MockUser);

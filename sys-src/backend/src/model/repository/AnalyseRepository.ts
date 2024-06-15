@@ -1,6 +1,7 @@
 import {IRepository} from "./IRepository";
 import {Analyse} from "../datamodel/Analyse";
 import {User} from "../datamodel/User";
+import {Data} from "../datamodel/Data";
 
 /**
  * Holds a list of all users
@@ -48,6 +49,6 @@ export class AnalyseRepository implements IRepository<Analyse> {
                 return element
             }
         }
-        return new Analyse("",new User());
+        return new Analyse("",new User(), "");
     }
 }
