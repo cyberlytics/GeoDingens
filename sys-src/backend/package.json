@@ -4,7 +4,7 @@
   "description": "The backend for the application Geodingens",
   "main": "index.js",
   "scripts": {
-    "test": "jest",
+    "test": "jest --coverage --detectOpenHandles",
     "start": "nodemon ./src/index.ts"
   },
   "author": "Viktor Hense, Johannes Lindner, Lukas Mrosek, Christoph P. Neumann",

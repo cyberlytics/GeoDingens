@@ -1,4 +1,3 @@
-import {beforeEach} from "node:test";
 import {Data} from "../../../model/datamodel/Data";
 
 describe('Data', () => {

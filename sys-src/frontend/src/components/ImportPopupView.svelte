@@ -38,7 +38,7 @@
                 }).then(res => {
                     // check result
                     if (res.ok) {
-                        res.json().then((result) => {
+                        res.json().then((result: any) => {
 
                             if (result.hasOwnProperty("schema") && result.hasOwnProperty("data")) {
                                 previewData = result;
@@ -99,9 +99,10 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
+                        'sessiontoken': $token,
                         'csv_as_string': evt.target?.result,
-                        "column_X_coordinate": xColumn,
-                        "column_Y_coordinate": yColumn,
+                        'column_X_coordinate': xColumn,
+                        'column_Y_coordinate': yColumn,
                         'decimal': decimal,
                         'separator': separator,
                         'dataheader': header
@@ -113,12 +114,12 @@
 
                         dispatch('dataImport');
                     } else {
-                        response.text().then((text: string) => {
+                        res.text().then((text: string) => {
                             console.log("Request was not successfull: " + text);
                         });
                     }
-                }).catch(error => {
-                    console.log("Could not reach server.")
+                }).catch((error: string) => {
+                    console.log("Could not reach server: " + error);
                 });
             }
         }
@@ -220,7 +221,7 @@
             </Table>
         {/if}
     </div>
-    <div class="flex flex-row justify-end gap-3">
+    <div class="flex flex-row justify-end gap-3 z-20">
         {#if previewData && previewData['data'] && previewData['schema'] && yColumn && xColumn && yColumn !== xColumn}
             <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark" on:click={() => { executeImport(); }}>Speichern</button>
         {:else}

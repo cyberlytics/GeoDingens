@@ -1,4 +1,4 @@
-import sys
+from sys import argv, stderr, stdout, stdin, exit
 import pandas as pd
 import json
 from io import StringIO
@@ -18,20 +18,21 @@ def convertCsvToJSON (csv, decimal, sep, header):
     result_json = df.head(5).to_json(orient='table')
     return json.dumps(result_json)
 
-# read data coming from node
-params = json.loads(sys.stdin.read())
+if __name__ == "__main__":
+    if len(argv) == 5:
+        data = argv[1]
+        decimal = argv[2]
+        sep = argv[3]
+        header = argv[4]
 
-try:
-    data = params['datafile']
-    decimal = params['decimal']
-    sep = params['separator']
-    header = params['dataheader']
+        try:
+            result = convertCsvToJSON(StringIO(data), decimal, sep, header)
+            stdout.write(result)
+        except Exception as e:
+            stderr.write(f"Exception: {e}")
+            exit(1)
+    else:
+        stderr.write("Error: Number of arguments didn't match necessary count of 5")
+        exit(1)
 
-    result = convertCsvToJSON(StringIO(data), decimal, sep, header)
-
-    # return result when success
-    print(result)
-
-except Exception as e:
-     # return exception when error
-     print(e)
+    stdout.flush()
