@@ -59,12 +59,27 @@ app.get('/session', (req: Request, res: Response): void => {
  *              separator:
  *              dataheader:             Whether the file has a header or not ['true', 'false']
  */
-app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
-	// userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
-	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
-		
-		// execute python function
-		const pythonProcess = spawn('python3', ['./importCSV.py',
+app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
+    // userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
+    if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
+
+        // check request
+        if (req.body === undefined) {
+            console.log(req)
+            res.status(500).send("The request is missing a body");
+            return;
+        }
+        if (req.body.sessiontoken === undefined) {
+            res.status(500).send("There was no session token provided");
+            return;
+        }
+        if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) { // changed to async
+            res.status(500).send("The provided session token is not valid");
+            return;
+        }
+
+        // execute python function
+        const pythonProcess = spawn('python3', ['./importCSV.py',
             req.body.csv_as_string,
             req.body.column_X_coordinate,
             req.body.column_Y_coordinate,
@@ -72,26 +87,29 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
             req.body.separator,
             req.body.dataheader ? "1" : "0"]);
 
-		// receive results from python process
-		pythonProcess.stdout.on('data', (data: any) => {
+        // receive results from python process
+        pythonProcess.stdout.on('data', (data: any) => {
             // send exception, that was found in the python code
             if (data.toString().slice(0, 10) == "Exception!") {
                 console.log("Exception " + data.toString());
                 res.status(500).send(data.toString());
+
             } else {
                 res.status(200).json(data.toString());
+                new DataService().createData(data, req.body.token); // req.body.token instead of req.bod.sessiontoken
             }
-		});
+        });
 
         // error handling
         pythonProcess.stderr.on('data', (data: Buffer) => {
             console.error(`stderr: ${data.toString()}`);
             res.status(500).send(data.toString())
         });
-	
-	} else {
-		res.status(500).send("An error occurred while trying to execute a python function");
-	}
+
+    } else {
+        res.status(500).send("An error occurred while trying to execute a python function");
+    }
+
 });
 
 /**
