@@ -13,9 +13,7 @@ import {IProcess} from "./model/datamodel/IProcess";
 const bodyParser = require("body-parser")
 
 // initialize express
-const app = express();
-
-const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+export const app = express();
 
 const cors = require("cors");
 app.use(cors())
@@ -285,10 +283,10 @@ app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Resp
     });
 });
 
-
-// listening on port
-app.listen(port, '0.0.0.0', (): void => {
-    console.log(`Server listening on port ${port}`);
-});
-
-module.exports = app;
+// Start server, if the backend is started (avoid starting server during testing)
+if (require.main === module) {
+    const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+    const server = app.listen(port, '0.0.0.0', (): void => {
+        console.log(`Server listening on port ${port}`);
+    });
+}
