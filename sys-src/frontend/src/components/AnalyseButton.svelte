@@ -1,5 +1,6 @@
 <script lang="ts">
-    import {popupView} from "../stores";
+    import {INotification, notification, popupView} from "../stores";
+    import {NotificationType} from "../NotificationType";
 
     export let analyseButtonId : string
     export let analyseName : string;
@@ -22,7 +23,12 @@
                 })
             };
             }).catch(error => {
-            console.log("Can`t find analyse")
+                notification.set(
+                    new INotification(
+                        NotificationType.CRITICAL,
+                        "Error 404: Could not connect to server.",
+                    ),
+                );
         });
         url = 'http://localhost:3000/data/id'
         fetch(url, {
@@ -38,7 +44,12 @@
                 })
             };
         }).catch(error => {
-            console.log("Can`t find analyse")
+            notification.set(
+                new INotification(
+                    NotificationType.CRITICAL,
+                    "Error 404: Could not connect to server.",
+                ),
+            );
         });
 
     };

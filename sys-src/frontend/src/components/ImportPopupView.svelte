@@ -1,8 +1,9 @@
 <script lang="ts">
-    import {popupView, token, currentAnalysisId} from "../stores";
+    import {popupView, token, currentAnalysisId, notification, INotification} from "../stores";
     import Table from "./Table.svelte";
     import {fly} from "svelte/transition";
     import { createEventDispatcher} from "svelte";
+    import {NotificationType} from "../NotificationType";
 
     const dispatch = createEventDispatcher();
 
@@ -43,14 +44,21 @@
                             if (result.hasOwnProperty("schema") && result.hasOwnProperty("data")) {
                                 previewData = result;
                             } else {
-                                console.log("Returned result does not match the necessary format");
+                                notification.set(new INotification(NotificationType.CRITICAL, "Returned result does not match the necessary format"));
                             }
                         });
                     } else {
-                        console.log(res.body)
+                        response.text().then((text: string) => {
+                            notification.set(new INotification(NotificationType.CRITICAL, text));
+                        });
                     }
                 }).catch(error => {
-                    console.log("Could not reach server.")
+                    notification.set(
+                        new INotification(
+                            NotificationType.CRITICAL,
+                            "Error 404: Could not connect to server.",
+                        ),
+                    );
                 });
             }
         }
@@ -77,19 +85,24 @@
                         response.json().then((result: any) => {
 
                             if (!result || !result.id) {
-                                console.log("Response has an unexpected format");
+                                notification.set(new INotification(NotificationType.CRITICAL, "Response has an unexpected format."));
                                 return;
                             }
                             currentAnalysisId.set(result.id.toString());
                             dispatch('analysisCreated');
                         })
                     } else {
-                        response.text().then((text: string) => {
-                            console.log("Request was not successfull: " + text);
-                        })
+                        res.text().then((text: string) => {
+                            notification.set(new INotification(NotificationType.CRITICAL, text));
+                        });
                     }
                 }).catch((error: string) => {
-                    console.log("Could not reach server: " + error);
+                    notification.set(
+                        new INotification(
+                            NotificationType.CRITICAL,
+                            "Error 404: Could not connect to server.",
+                        ),
+                    );
                 })
 
                 // then, send the content of the csv to the server
@@ -110,16 +123,20 @@
                 }).then(res => {
                     // check result
                     if (res.ok) {
-                        console.log("Data successfully imported");
-
+                        notification.set(new INotification(NotificationType.CRITICAL, "Daten wurden erfolgreich importiert."));
                         dispatch('dataImport');
                     } else {
                         res.text().then((text: string) => {
-                            console.log("Request was not successfull: " + text);
+                            notification.set(new INotification(NotificationType.CRITICAL, text));
                         });
                     }
                 }).catch((error: string) => {
-                    console.log("Could not reach server: " + error);
+                    notification.set(
+                        new INotification(
+                            NotificationType.CRITICAL,
+                            "Error 404: Could not connect to server.",
+                        ),
+                    );
                 });
             }
         }

@@ -18,13 +18,13 @@ module.exports = {
         DEFAULT: "#ffffff",
         dark: "#1B1B1B",
       },
-      error: {
+      critical: {
         DEFAULT: "#ED2626",
         dark: "#ba1616",
       },
       warn: {
-        DEFAULT: "#F34338",
-        dark: "#af342c",
+        DEFAULT: "#e4b42d",
+        dark: "#ae8200",
       },
       success: {
         DEFAULT: "#256A14",

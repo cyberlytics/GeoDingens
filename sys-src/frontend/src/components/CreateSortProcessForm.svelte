@@ -1,6 +1,7 @@
 <script lang="ts">
-    import {popupView, token, currentAnalysisId} from "../stores";
+    import {popupView, token, currentAnalysisId, notification, INotification} from "../stores";
     import { createEventDispatcher} from "svelte";
+    import {NotificationType} from "../NotificationType";
 
     const dispatch = createEventDispatcher();
 
@@ -22,22 +23,31 @@
 
         if (!response.ok) {
             response.text().then((text: string) => {
-                console.log("Request was not successfull: " + text);
+                notification.set(
+                    new INotification(NotificationType.CRITICAL, text),
+                );
             });
             return;
         }
         response.json().then((result) => {
 
             if (!result || !result.schema) {
-                console.log("Response not formatted as expected");
+                notification.set(
+                    new INotification(NotificationType.CRITICAL,
+                        "Response not formatted as expected"),
+                );
                 return;
             }
-            console.log(columns);
             columns = result.schema;
         });
 
     }).catch((error: string) => {
-        console.log("Could not reach server: " + error);
+        notification.set(
+            new INotification(
+                NotificationType.CRITICAL,
+                "Error 404: Could not connect to server.",
+            ),
+        );
     });
 
     // send data to server and create this process
@@ -56,16 +66,25 @@
         })
             .then((response: Response) => {
                 if (response.ok) {
-                    console.log("process created")
+                    notification.set(
+                        new INotification(NotificationType.SUCCESS, "Prozess erstellt"),
+                    );
                     dispatch("processCreated");
                 } else {
                     response.text().then((text: string) => {
-                        console.log("Request was not successfull: " + text);
-                    })
+                        notification.set(
+                            new INotification(NotificationType.CRITICAL, text),
+                        );
+                    });
                 }
             })
             .catch((error: string) => {
-                console.log("Could not reach server: " + error);
+                notification.set(
+                    new INotification(
+                        NotificationType.CRITICAL,
+                        "Error 404: Could not connect to server.",
+                    ),
+                );
             });
     }
 
