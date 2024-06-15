@@ -52,16 +52,7 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
 	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
 		
 		// execute python function
-		const pythonProcess = spawn('python3', ['./importCSV.py']);
-
-		// send input to python process
-		pythonProcess.stdin.write(req.body.csv_as_string);
-		pythonProcess.stdin.write(req.body.column_X_coordinate);
-		pythonProcess.stdin.write(req.body.column_Y_coordinate);
-        pythonProcess.stdin.write(req.body.decimal);
-        pythonProcess.stdin.write(req.body.separator);
-        pythonProcess.stdin.write(req.body.dataheader);
-        pythonProcess.stdin.end();
+		const pythonProcess = spawn('python3', ['./importCSV.py', req.body.csv_as_string, req.body.column_X_coordinate, req.body.column_Y_coordinate, req.body.decimal, req.body.separator, req.body.dataheader]);
 
 		// receive results from python process
 		pythonProcess.stdout.on('data', (data: any) => {
@@ -72,6 +63,12 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
                 res.status(200).send(JSON.parse(data.toString()));
             }
 		});
+        /*
+        // handling errors, that were thrown by python code
+        pythonProcess.stderr.on('data', (data: any) => {
+            res.status(400).send(data);
+        });
+        */
 	
 	} else {
 		res.status(400).send("An error occurred while trying to execute a python function");
