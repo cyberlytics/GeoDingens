@@ -18,6 +18,14 @@ module.exports = {
         DEFAULT: "#ffffff",
         dark: "#1B1B1B",
       },
+      red: {
+        DEFAULT: "#ca0303",
+        dark: "#870000",
+      },
+      green: {
+        DEFAULT: "#1f530e",
+        dark: "#1b470c",
+      },
       critical: {
         DEFAULT: "#ED2626",
         dark: "#ba1616",

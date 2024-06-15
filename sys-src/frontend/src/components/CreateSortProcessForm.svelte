@@ -114,10 +114,10 @@
 
     <div class="flex flex-row justify-end gap-3">
         {#if sortByColumn && sortByColumn !== "" }
-            <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark" on:click={() => { createProcess(); }}>Speichern</button>
+            <button class="bg-green border-green-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { createProcess(); }}>Speichern</button>
         {:else}
-            <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
+            <button class="bg-background-light border-green-dark rounded-md p-1 px-3">Speichern</button>
         {/if}
-        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
+        <button class="bg-red border-red-dark rounded-md p-1 px-3 hover:bg-red-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
     </div>
 </div>

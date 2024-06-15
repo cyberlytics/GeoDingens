@@ -123,7 +123,7 @@
                 }).then(res => {
                     // check result
                     if (res.ok) {
-                        notification.set(new INotification(NotificationType.CRITICAL, "Daten wurden erfolgreich importiert."));
+                        notification.set(new INotification(NotificationType.SUCCESS, "Daten wurden erfolgreich importiert."));
                         dispatch('dataImport');
                     } else {
                         res.text().then((text: string) => {
@@ -173,7 +173,7 @@
             {:else if files[0] && files[0].name.endsWith(".csv")}
                 <div class="flex justify-between mb-5">
                     <div class="col-span-full text-highlight-light grow">{files[0].name}</div>
-                    <button class="material-symbols-outlined text-warn" on:click={() => {
+                    <button class="material-symbols-outlined text-red" on:click={() => {
                         files = undefined;
 
                         decimal = "";
@@ -240,10 +240,10 @@
     </div>
     <div class="flex flex-row justify-end gap-3 z-20">
         {#if previewData && previewData['data'] && previewData['schema'] && yColumn && xColumn && yColumn !== xColumn}
-            <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark" on:click={() => { executeImport(); }}>Speichern</button>
+            <button class="bg-green border-success-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { executeImport(); }}>Speichern</button>
         {:else}
             <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
         {/if}
-        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
+        <button class="bg-red border-warn-dark rounded-md p-1 px-3 hover:bg-red-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
     </div>
 </div>

@@ -1,4 +1,4 @@
-import sys
+from sys import argv, stdout, stderr
 import pandas as pd
 import geopandas as gpd
 from json import loads
