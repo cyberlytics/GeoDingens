@@ -104,36 +104,50 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
  *              schema:     The columns of the sent data
  */
 app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
+
     // check request
     if (req.body === undefined) {
         res.status(500).send("The request is missing a body");
     }
     if (req.body.datafile === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'datafile'")
+        res.status(500).send("The request's body is missing the key-pair 'datafile'");
+        return;
     }
     if (req.body.decimal === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'decimal'")
+        res.status(500).send("The request's body is missing the key-pair 'decimal'");
+        return;
     }
     if (req.body.separator === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'separator'")
+        res.status(500).send("The request's body is missing the key-pair 'separator'");
+        return;
     }
     if (req.body.dataheader === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'dataheader'")
+        res.status(500).send("The request's body is missing the key-pair 'dataheader'");
+        return;
     }
 
     // execute python function
-    const pythonProcess = spawn('python3', ['./src/python/PreviewCsv.py']);
-    pythonProcess.stdin.write(JSON.stringify(req.body));
-    pythonProcess.stdin.end();
+    const pythonProcess = spawn('python3', [
+        './src/python/PreviewCsv.py',
+        req.body.datafile,
+        req.body.decimal,
+        req.body.separator,
+        req.body.dataheader]);
 
-    pythonProcess.stdout.on('data', (data: Buffer) => {
-        res.status(200).send(JSON.parse(data.toString()))
+    pythonProcess.on('error', (error: Error) => {
+        res.status(500).send(`Error spawning python process: ${error.message}`);
+        return;
     });
 
-    // error handling
+    pythonProcess.stdout.on('data', (data: Buffer) => {
+        res.status(200).send(JSON.parse(data.toString()));
+        return;
+    });
+
     pythonProcess.stderr.on('data', (data: Buffer) => {
         console.error(`stderr: ${data.toString()}`);
-        res.status(500).send(data.toString())
+        res.status(500).send(data.toString());
+        return;
     });
 });
 

@@ -38,7 +38,7 @@
                 }).then(res => {
                     // check result
                     if (res.ok) {
-                        res.json().then((result) => {
+                        res.json().then((result: any) => {
 
                             if (result.hasOwnProperty("schema") && result.hasOwnProperty("data")) {
                                 previewData = result;
