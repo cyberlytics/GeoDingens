@@ -1,54 +1,25 @@
-<div id="header1" class="bg-background-dark">
-    <div id="title1" style="align-content: center">
+<div class="bg-background-dark border border-stroke rounded-lg flex flex-row gap-3 items-stretch w-full p-1" id="header1">
+    <div class="flex-none text-left text-xl">
         {title}
     </div>
-    <button type="button"  id="button1" on:click={exportData}>Export</button>
-    <button type="button" id="button2" on:click={importData}>Import</button>
+    <div class="grow">
+        <NotificationStripe></NotificationStripe>
+    </div>
+    <div class="flex-none flex flex-row gap-1">
+        <button class="bg-highlight-light border border-stroke rounded-md text-text px-2 hover:bg-highlight-dark" type="button" on:click={exportData}>Export</button>
+        <button class="bg-highlight-light border border-stroke rounded-md text-text px-2 hover:bg-highlight-dark" type="button" on:click={importData}>Import</button>
+    </div>
 </div>
 
 <style>
     #header1{
-        display: grid;
-        grid-template-columns: auto 8% 8%;
-        grid-template-areas:
-            "title1 button1 button2";
         grid-area: header1;
-        color: rgba(255, 255, 255, 1);
-        border-color: rgba(190, 190, 190, 1);
-        border-width: 1px;
-        border-style: solid;
-        border-radius: 7px;
-    }
-    #button1{
-        background: rgba(77, 79, 8, 1);
-        grid-area: button1;
-        color: white;
-        border-color: rgba(190, 190, 190, 1);
-        border-width: 1px;
-        border-style: solid;
-        border-radius: 7px;
-        margin: 2px;
-    }
-    #button2{
-        background: rgba(77, 79, 8, 1);
-        grid-area: button2;
-        color: white;
-        border-color: rgba(190, 190, 190, 1);
-        border-width: 1px;
-        border-style: solid;
-        border-radius: 7px;
-        margin: 2px;
-    }
-    #title1{
-        padding-left: 44%;
-        font-size: larger;
     }
 </style>
 
 <script lang="ts">
-    import ImportPopupView  from "./ImportPopupView.svelte";
-    import {setContext} from "svelte";
-    import {popupView} from "../stores";
+    import { popupView } from "../stores";
+    import NotificationStripe from "./NotificationStripe.svelte";
     export let title : string = "Geodingens";
     let popupopen : boolean = false;
     const importData = () => {
@@ -56,7 +27,6 @@
     };
 
     const exportData = () => {
-        console.log("Datenexport")
     };
 
 </script>

@@ -1,7 +1,8 @@
 <script lang="ts">
     import ProcessUserControl from "./process/ProcessUserControl.svelte";
-    import {currentAnalysisId, popupView, token} from "../stores";
+    import {currentAnalysisId, INotification, notification, popupView, token} from "../stores";
     import {fly} from "svelte/transition";
+    import {NotificationType} from "../NotificationType";
 
     let processes: JSON;
 
@@ -19,8 +20,8 @@
             }).then((response: Response) => {
                 if (!response.ok) {
                     response.text().then((text: string) => {
-                        console.log("Request was not successfull: " + text);
-                    })
+                        notification.set(new INotification(NotificationType.CRITICAL, text));
+                    });
                     return;
                 }
 
@@ -28,7 +29,12 @@
                     processes = result;
                 })
             }).catch((error: string) => {
-                console.log("Could not reach server: " + error);
+                notification.set(
+                    new INotification(
+                        NotificationType.CRITICAL,
+                        "Error 404: Could not connect to server.",
+                    ),
+                );
             })
         }
     }
