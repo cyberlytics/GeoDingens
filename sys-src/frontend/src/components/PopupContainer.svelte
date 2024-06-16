@@ -1,6 +1,6 @@
-<div id="popup_container" class="flex flex-col bg-background-dark p-3">
+<div id="popup_container" class="flex flex-col bg-background-dark h-full p-3">
     <h2 class="text-text text-xl mb-5 ">{title}</h2>
-    <div class="grow">
+    <div class="grow overflow-y-auto">
         <!-- component routing using svelte stores -->
         {#if $popupView === 'processView'}
             <ProcessView class="h-full"></ProcessView>

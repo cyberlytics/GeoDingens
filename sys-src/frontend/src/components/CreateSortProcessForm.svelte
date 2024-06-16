@@ -30,15 +30,14 @@
             return;
         }
         response.json().then((result) => {
-
-            if (!result || !result.schema) {
+            if (!result) {
                 notification.set(
                     new INotification(NotificationType.CRITICAL,
                         "Response not formatted as expected"),
                 );
                 return;
             }
-            columns = result.schema;
+            columns = Object.values(result);
         });
 
     }).catch((error: string) => {
@@ -69,6 +68,7 @@
                     notification.set(
                         new INotification(NotificationType.SUCCESS, "Prozess erstellt"),
                     );
+                    popupView.set("processView");
                     dispatch("processCreated");
                 } else {
                     response.text().then((text: string) => {
@@ -97,7 +97,7 @@
             <select bind:value={sortByColumn}
                     class="flex-1 block w-full rounded-xl border-solid border-background-light h-6 text-text-dark py-0 box-border">
                 {#each columns as column}
-                    <option class="text-text-dark rounded-xl">{column.name}</option>
+                    <option class="text-text-dark rounded-xl">{column}</option>
                 {/each}
             </select>
         </div>

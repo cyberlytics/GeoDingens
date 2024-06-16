@@ -72,7 +72,7 @@ def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
     gdf = gdf.set_crs(4326) # user needs to have possibility to set CRS for the layer
     json_string = gdf.to_json()
     json_object = loads(json_string)
-    return json_object
+    return json_string
 
 """
 # read data coming from node. This should be a string representing a csv file
