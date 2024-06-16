@@ -51,13 +51,14 @@ app.get('/session', (req: Request, res: Response): void => {
 /**
  * Converts a csv string into geojson format and stores it in a DataRepository
  * Request:     sessiontoken:           Token to identify the user sending the data
- *              analysisId:             The analysis, this data shall be assigned to
+ *              name:                   Name of the to be created analysis
  *              csv_as_string:          The content of the csv file to import
  *              column_x_coordinate:    The column containing x-coordinates
  *              column_y_coordinate:    The column containing y-coordinates
  *              decimal:
  *              separator:
  *              dataheader:             Whether the file has a header or not ['true', 'false']
+ * Response:    analysisId:             The id of the newly created analysis
  */
 app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
     // userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
@@ -67,6 +68,10 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
         if (req.body === undefined) {
             console.log(req)
             res.status(500).send("The request is missing a body");
+            return;
+        }
+        if (req.body.name === undefined) {
+            res.status(500).send("The request is missing the key-pair 'name'");
             return;
         }
         if (req.body.sessiontoken === undefined) {
@@ -95,8 +100,9 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
                 res.status(500).send(data.toString());
 
             } else {
-                res.status(200).json(data.toString());
-                new DataService().createData(data, req.body.token); // req.body.token instead of req.bod.sessiontoken
+                let dataSource: Data = new DataService().createData(JSON.parse(data.toString()), req.body.token); // req.body.token instead of req.bod.sessiontoken
+                let analysis: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token, dataSource.Id);
+                res.status(200).json(analysis.Id);
             }
         });
 

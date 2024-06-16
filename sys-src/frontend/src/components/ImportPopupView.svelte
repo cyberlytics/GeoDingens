@@ -70,42 +70,7 @@
             reader.readAsText(files[0], "UTF-8");
             reader.onload = function (evt) {
 
-                // first, create a new analysis and store the analysis' id in the corresponding svelte store
-                fetch('http://localhost:3000/analyse/add', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        'token': $token,
-                        'name': files[0].name
-                    })
-                }).then((response: Response) => {
-                    if (response.ok) {
-                        response.json().then((result: any) => {
-
-                            if (!result || !result.id) {
-                                notification.set(new INotification(NotificationType.CRITICAL, "Response has an unexpected format."));
-                                return;
-                            }
-                            currentAnalysisId.set(result.id.toString());
-                            dispatch('analysisCreated');
-                        })
-                    } else {
-                        res.text().then((text: string) => {
-                            notification.set(new INotification(NotificationType.CRITICAL, text));
-                        });
-                    }
-                }).catch((error: string) => {
-                    notification.set(
-                        new INotification(
-                            NotificationType.CRITICAL,
-                            "Error 404: Could not connect to server.",
-                        ),
-                    );
-                })
-
-                // then, send the content of the csv to the server
+                // send csv content to server and receive the id of the newly created analysis
                 fetch('http://localhost:3000/Import/csv', {
                     method: 'POST',
                     headers: {
@@ -113,6 +78,7 @@
                     },
                     body: JSON.stringify({
                         'sessiontoken': $token,
+                        'name': files[0].name,
                         'csv_as_string': evt.target?.result,
                         'column_X_coordinate': xColumn,
                         'column_Y_coordinate': yColumn,
@@ -123,6 +89,19 @@
                 }).then(res => {
                     // check result
                     if (res.ok) {
+                        res.json().then((result) => {
+                            if (!result || result === "") {
+                                notification.set(new INotification(NotificationType.CRITICAL, "Response not formatted as expected."));
+                                return;
+                            } else {
+                                notification.set(new INotification(NotificationType.SUCCESS, "Analyse \'" + files[0].name + "\' wurde erfolgreich erstellt."));
+                                currentAnalysisId.set(result);
+
+                                // close popup
+                                popupView.set("processView");
+                                return;
+                            }
+                        });
                         notification.set(new INotification(NotificationType.SUCCESS, "Daten wurden erfolgreich importiert."));
                         dispatch('dataImport');
                     } else {
@@ -170,11 +149,12 @@
                         </div>
                     </div>
                 </div>
-            {:else if files[0] && files[0].name.endsWith(".csv")}
-                <div class="flex justify-between mb-5">
-                    <div class="col-span-full text-highlight-light grow">{files[0].name}</div>
+            {:else if files[0] && files[0].name.toLowerCase().endsWith(".csv")}
+                <div class="flex justify-between mb-5 gap-2">
+                    <div class="overflow-hidden text-highlight-light grow">{files[0].name}</div>
                     <button class="material-symbols-outlined text-red" on:click={() => {
                         files = undefined;
+                        previewData = undefined;
 
                         decimal = "";
                         separator = "";
@@ -232,7 +212,7 @@
             {/if}
         </div>
     </div>
-    <div class="">
+    <div class="grow">
         {#if previewData && previewData['data'] && previewData['schema']}
             <Table class="overflow-scroll" data={previewData['data']} schema={previewData['schema']['fields']}>
             </Table>
@@ -247,3 +227,10 @@
         <button class="bg-red border-warn-dark rounded-md p-1 px-3 hover:bg-red-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
     </div>
 </div>
+
+<style>
+    @keyframes scroll {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+</style>

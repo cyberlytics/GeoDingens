@@ -16,10 +16,16 @@ export class Data{
         return this.id;
     }
 
+    get Geodata (): JSON {
+        return this.geodata;
+    }
+
     get Columns (): string[] {
-        if (this.geodata.hasOwnProperty("schema")) {
+        // get schema from first row
+        // @ts-ignore
+        if (this.geodata.hasOwnProperty("features") && this.geodata["features"].length > 0 && this.geodata["features"][0].hasOwnProperty("properties")) {
             // @ts-ignore
-            return this.geodata["schema"].map(item => item.name);
+            return Object.keys(this.geodata["features"][0]["properties"]);
         }
 
         return [];
