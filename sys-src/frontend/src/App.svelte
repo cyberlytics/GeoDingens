@@ -72,7 +72,7 @@
     <TableView class="tableview" data={data}></TableView>
 </main>
 
-<style>
+<style lang="postcss">
     :global(main){
         padding: 3px;
         background: theme('colors.background.light');

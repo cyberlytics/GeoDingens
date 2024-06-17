@@ -17,7 +17,7 @@
     </table>
 </div>
 
-<style>
+<style lang="postcss">
     #firstrow{
         background: rgba(77, 79, 8, 1);
     }

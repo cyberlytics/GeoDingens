@@ -36,7 +36,7 @@
 
 </div>
 
-<style>
+<style lang="postcss">
     .w-full{
         border-radius: 7px;
     }

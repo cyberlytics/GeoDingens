@@ -48,7 +48,7 @@
                             }
                         });
                     } else {
-                        response.text().then((text: string) => {
+                        res.text().then((text: string) => {
                             notification.set(new INotification(NotificationType.CRITICAL, text));
                         });
                     }

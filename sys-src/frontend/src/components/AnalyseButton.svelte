@@ -1,9 +1,6 @@
 <script lang="ts">
-    import {INotification, notification, popupView} from "../stores";
+    import {INotification, notification, currentAnalysisId} from "../stores";
     import {NotificationType} from "../NotificationType";
-
-    import {popupView} from "../stores";
-    import {currentAnalysisId} from "../stores";
     export let analyseButtonId : string
     export let analyseName : string;
     export let buttonColor : string;

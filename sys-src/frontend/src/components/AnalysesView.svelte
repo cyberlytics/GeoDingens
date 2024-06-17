@@ -23,7 +23,6 @@
 
 <script lang="ts">
     import {analyses} from "../stores";
-    import {popupView} from "../stores";
     import AnalyseButton from "./AnalyseButton.svelte";
 
     const url: string = "http://localhost:3000/";
