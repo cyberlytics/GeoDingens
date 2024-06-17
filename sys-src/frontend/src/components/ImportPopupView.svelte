@@ -61,6 +61,62 @@
             let reader = new FileReader();
             reader.readAsText(files[0], "UTF-8");
             reader.onload = function (evt) {
+                let geodataResult : JSON;
+                // send the content of the csv to the server
+                fetch('http://localhost:3000/Import/csv', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        'csv_as_string': evt.target?.result,
+                        "column_X_coordinate": xColumn,
+                        "column_Y_coordinate": yColumn,
+                        'decimal': decimal,
+                        'separator': separator,
+                        'dataheader': header
+                    })
+                }).then(res => {
+                    // check result
+                    if (res.ok) {
+                        console.log("Data successfully imported");
+                        res.json().then((result: any) => {
+                            geodataResult = result;
+                        })
+                        dispatch('dataImport');
+                    } else {
+                        res.text().then((text: string) => {
+                            console.log("Request was not successfull: " + text);
+                        });
+                    }
+                }).catch(error => {
+                    console.log("Could not reach server.")
+                });
+                let dataId : string;
+
+
+                //add data-object to repository
+                fetch('http://localhost:3000/data/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        'geodata': geodataResult
+                    })
+                }).then((response: Response) => {
+                    if (response.ok) {
+                        response.json().then((result: any) => {
+                            dataId = result.id;
+                        })
+                    } else {
+                        response.text().then((text: string) => {
+                            console.log("Request was not successfull: " + text);
+                        })
+                    }
+                }).catch((error: string) => {
+                    console.log("Could not reach server: " + error);
+                })
 
                 // first, create a new analysis and store the analysis' id in the corresponding svelte store
                 fetch('http://localhost:3000/analyse/add', {
@@ -70,7 +126,8 @@
                     },
                     body: JSON.stringify({
                         'token': $token,
-                        'name': files[0].name
+                        'name': files[0].name,
+                        'dataId' : dataId
                     })
                 }).then((response: Response) => {
                     if (response.ok) {
@@ -92,34 +149,7 @@
                     console.log("Could not reach server: " + error);
                 })
 
-                // then, send the content of the csv to the server
-                fetch('http://localhost:3000/Import/csv', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        'csv_as_string': evt.target?.result,
-                        "column_X_coordinate": xColumn,
-                        "column_Y_coordinate": yColumn,
-                        'decimal': decimal,
-                        'separator': separator,
-                        'dataheader': header
-                    })
-                }).then(res => {
-                    // check result
-                    if (res.ok) {
-                        console.log("Data successfully imported");
 
-                        dispatch('dataImport');
-                    } else {
-                        response.text().then((text: string) => {
-                            console.log("Request was not successfull: " + text);
-                        });
-                    }
-                }).catch(error => {
-                    console.log("Could not reach server.")
-                });
             }
         }
     };
