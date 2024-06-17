@@ -19,7 +19,7 @@
             <div class="flex flex-row items-center">
                 <button class="material-symbols-outlined rounded-lg text-stroke hover:bg-highlight-dark p-1">content_copy</button>
                 <button class="material-symbols-outlined rounded-lg text-stroke hover:bg-highlight-dark p-1">edit</button>
-                <button class="material-symbols-outlined rounded-lg text-warn hover:bg-highlight-dark p-1">delete</button>
+                <button class="material-symbols-outlined rounded-lg text-red hover:bg-highlight-dark p-1">delete</button>
                 <button class="material-symbols-outlined rounded-lg text-stroke hover:bg-highlight-dark p-1"
                         on:click={() => { collapsed = !collapsed}}>{ collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"}</button>
             </div>

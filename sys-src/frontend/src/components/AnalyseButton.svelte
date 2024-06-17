@@ -1,4 +1,7 @@
 <script lang="ts">
+    import {INotification, notification, popupView} from "../stores";
+    import {NotificationType} from "../NotificationType";
+
     import {popupView} from "../stores";
     import {currentAnalysisId} from "../stores";
     export let analyseButtonId : string
@@ -25,7 +28,12 @@
                 })
             };
             }).catch(error => {
-            console.log("Can`t find analyse")
+                notification.set(
+                    new INotification(
+                        NotificationType.CRITICAL,
+                        "Error 404: Could not connect to server.",
+                    ),
+                );
         });
         //get data of current analyse
         url = 'http://localhost:3000/data/id'
@@ -42,7 +50,12 @@
                 })
             };
         }).catch(error => {
-            console.log("Can`t find analyse")
+            notification.set(
+                new INotification(
+                    NotificationType.CRITICAL,
+                    "Error 404: Could not connect to server.",
+                ),
+            );
         });
 
     };

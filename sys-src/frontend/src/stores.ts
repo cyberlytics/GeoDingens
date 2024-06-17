@@ -1,6 +1,6 @@
 import type { Writable } from "svelte/store";
 import { writable } from "svelte/store";
-import type {List} from "postcss/lib/list";
+import type { NotificationType } from "./NotificationType";
 
 export const token = writable(null);
 
@@ -18,3 +18,15 @@ export let analyses : Writable<{ id: string; name: string }[]> = writable([
     { id: "test03", name: "Test3" },
     { id: "test04", name: "Test4" }
 ]);
+
+/** Stores current notifications such as warnings, errors or success messages */
+export class INotification {
+  notificationType: NotificationType;
+  message: string;
+
+  constructor(notificationType: NotificationType, message: string) {
+    this.notificationType = notificationType;
+    this.message = message;
+  }
+}
+export const notification: Writable<INotification | undefined> = writable();

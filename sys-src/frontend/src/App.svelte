@@ -10,9 +10,6 @@
     //global field for geodata used in table and mapview
     let data: GeoJsonObject;
 
-    //boolean for hover over analyse bar
-
-
 
 </script>
 
@@ -104,4 +101,3 @@
 
 
 </style>
-

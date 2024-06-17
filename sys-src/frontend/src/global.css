@@ -28,3 +28,9 @@
 ::-webkit-scrollbar-thumb:hover {
     background: theme('colors.highlight.light');
 }
+
+/* automatic scroll, when a text is too long for it's container */
+@keyframes scroll {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}

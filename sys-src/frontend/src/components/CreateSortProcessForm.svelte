@@ -1,6 +1,7 @@
 <script lang="ts">
-    import {popupView, token, currentAnalysisId} from "../stores";
+    import {popupView, token, currentAnalysisId, notification, INotification} from "../stores";
     import { createEventDispatcher} from "svelte";
+    import {NotificationType} from "../NotificationType";
 
     const dispatch = createEventDispatcher();
 
@@ -22,22 +23,30 @@
 
         if (!response.ok) {
             response.text().then((text: string) => {
-                console.log("Request was not successfull: " + text);
+                notification.set(
+                    new INotification(NotificationType.CRITICAL, text),
+                );
             });
             return;
         }
         response.json().then((result) => {
-
-            if (!result || !result.schema) {
-                console.log("Response not formatted as expected");
+            if (!result) {
+                notification.set(
+                    new INotification(NotificationType.CRITICAL,
+                        "Response not formatted as expected"),
+                );
                 return;
             }
-            console.log(columns);
-            columns = result.schema;
+            columns = Object.values(result);
         });
 
     }).catch((error: string) => {
-        console.log("Could not reach server: " + error);
+        notification.set(
+            new INotification(
+                NotificationType.CRITICAL,
+                "Error 404: Could not connect to server.",
+            ),
+        );
     });
 
     // send data to server and create this process
@@ -56,16 +65,26 @@
         })
             .then((response: Response) => {
                 if (response.ok) {
-                    console.log("process created")
+                    notification.set(
+                        new INotification(NotificationType.SUCCESS, "Prozess erstellt"),
+                    );
+                    popupView.set("processView");
                     dispatch("processCreated");
                 } else {
                     response.text().then((text: string) => {
-                        console.log("Request was not successfull: " + text);
-                    })
+                        notification.set(
+                            new INotification(NotificationType.CRITICAL, text),
+                        );
+                    });
                 }
             })
             .catch((error: string) => {
-                console.log("Could not reach server: " + error);
+                notification.set(
+                    new INotification(
+                        NotificationType.CRITICAL,
+                        "Error 404: Could not connect to server.",
+                    ),
+                );
             });
     }
 
@@ -78,7 +97,7 @@
             <select bind:value={sortByColumn}
                     class="flex-1 block w-full rounded-xl border-solid border-background-light h-6 text-text-dark py-0 box-border">
                 {#each columns as column}
-                    <option class="text-text-dark rounded-xl">{column.name}</option>
+                    <option class="text-text-dark rounded-xl">{column}</option>
                 {/each}
             </select>
         </div>
@@ -95,10 +114,10 @@
 
     <div class="flex flex-row justify-end gap-3">
         {#if sortByColumn && sortByColumn !== "" }
-            <button class="bg-success border-success-dark rounded-md p-1 px-3 hover:bg-success-dark" on:click={() => { createProcess(); }}>Speichern</button>
+            <button class="bg-green border-green-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { createProcess(); }}>Speichern</button>
         {:else}
-            <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
+            <button class="bg-background-light border-green-dark rounded-md p-1 px-3">Speichern</button>
         {/if}
-        <button class="bg-warn border-warn-dark rounded-md p-1 px-3 hover:bg-warn-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
+        <button class="bg-red border-red-dark rounded-md p-1 px-3 hover:bg-red-dark" on:click={() => { popupView.set("processView"); }}>Abbrechen</button>
     </div>
 </div>

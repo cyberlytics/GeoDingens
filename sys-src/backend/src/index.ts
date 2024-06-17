@@ -13,9 +13,7 @@ import {IProcess} from "./model/datamodel/IProcess";
 const bodyParser = require("body-parser")
 
 // initialize express
-const app = express();
-
-const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+export const app = express();
 
 const cors = require("cors");
 app.use(cors())
@@ -53,42 +51,71 @@ app.get('/session', (req: Request, res: Response): void => {
 /**
  * Converts a csv string into geojson format and stores it in a DataRepository
  * Request:     sessiontoken:           Token to identify the user sending the data
+ *              name:                   Name of the to be created analysis
  *              csv_as_string:          The content of the csv file to import
  *              column_x_coordinate:    The column containing x-coordinates
  *              column_y_coordinate:    The column containing y-coordinates
  *              decimal:
  *              separator:
  *              dataheader:             Whether the file has a header or not ['true', 'false']
+ * Response:    analysisId:             The id of the newly created analysis
  */
-app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
-	// userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
-	if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
-		
-		// execute python function
-		const pythonProcess = spawn('python3', ['./importCSV.py']);
+app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
+    // userinputs need to be valid; decimal, seperator and dataheader can be undefined (optional parameters)
+    if (req.body.csv_as_string != undefined && req.body.column_X_coordinate != undefined && req.body.column_Y_coordinate != undefined) {
 
-		// send input to python process
-		pythonProcess.stdin.write(req.body.csv_as_string);
-		pythonProcess.stdin.write(req.body.column_X_coordinate);
-		pythonProcess.stdin.write(req.body.column_Y_coordinate);
-        pythonProcess.stdin.write(req.body.decimal);
-        pythonProcess.stdin.write(req.body.separator);
-        pythonProcess.stdin.write(req.body.dataheader);
-        pythonProcess.stdin.end();
+        // check request
+        if (req.body === undefined) {
+            console.log(req)
+            res.status(500).send("The request is missing a body");
+            return;
+        }
+        if (req.body.name === undefined) {
+            res.status(500).send("The request is missing the key-pair 'name'");
+            return;
+        }
+        if (req.body.sessiontoken === undefined) {
+            res.status(500).send("There was no session token provided");
+            return;
+        }
+        if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) { // changed to async
+            res.status(500).send("The provided session token is not valid");
+            return;
+        }
 
-		// receive results from python process
-		pythonProcess.stdout.on('data', (data: any) => {
+        // execute python function
+        const pythonProcess = spawn('python3', ['./importCSV.py',
+            req.body.csv_as_string,
+            req.body.column_X_coordinate,
+            req.body.column_Y_coordinate,
+            req.body.decimal,
+            req.body.separator,
+            req.body.dataheader ? "1" : "0"]);
+
+        // receive results from python process
+        pythonProcess.stdout.on('data', (data: any) => {
             // send exception, that was found in the python code
             if (data.toString().slice(0, 10) == "Exception!") {
-                res.status(400).send(data.toString());
+                console.log("Exception " + data.toString());
+                res.status(500).send(data.toString());
+
             } else {
-                res.status(200).send(JSON.parse(data.toString()));
+                let dataSource: Data = new DataService().createData(JSON.parse(data.toString()), req.body.token); // req.body.token instead of req.bod.sessiontoken
+                let analysis: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token, dataSource.Id);
+                res.status(200).json(analysis.Id);
             }
-		});
-	
-	} else {
-		res.status(400).send("An error occurred while trying to execute a python function");
-	}
+        });
+
+        // error handling
+        pythonProcess.stderr.on('data', (data: Buffer) => {
+            console.error(`stderr: ${data.toString()}`);
+            res.status(500).send(data.toString())
+        });
+
+    } else {
+        res.status(500).send("An error occurred while trying to execute a python function");
+    }
+
 });
 
 /**
@@ -101,36 +128,50 @@ app.post('/Import/csv', jsonParser, (req: Request, res: Response) => {
  *              schema:     The columns of the sent data
  */
 app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
+
     // check request
     if (req.body === undefined) {
         res.status(500).send("The request is missing a body");
     }
     if (req.body.datafile === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'datafile'")
+        res.status(500).send("The request's body is missing the key-pair 'datafile'");
+        return;
     }
     if (req.body.decimal === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'decimal'")
+        res.status(500).send("The request's body is missing the key-pair 'decimal'");
+        return;
     }
     if (req.body.separator === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'separator'")
+        res.status(500).send("The request's body is missing the key-pair 'separator'");
+        return;
     }
     if (req.body.dataheader === undefined) {
-        res.status(500).send("The request's body is missing the key-pair 'dataheader'")
+        res.status(500).send("The request's body is missing the key-pair 'dataheader'");
+        return;
     }
 
     // execute python function
-    const pythonProcess = spawn('python3', ['./src/python/PreviewCsv.py']);
-    pythonProcess.stdin.write(JSON.stringify(req.body));
-    pythonProcess.stdin.end();
+    const pythonProcess = spawn('python3', [
+        './src/python/PreviewCsv.py',
+        req.body.datafile,
+        req.body.decimal,
+        req.body.separator,
+        req.body.dataheader]);
 
-    pythonProcess.stdout.on('data', (data: Buffer) => {
-        res.status(200).send(JSON.parse(data.toString()))
+    pythonProcess.on('error', (error: Error) => {
+        res.status(500).send(`Error spawning python process: ${error.message}`);
+        return;
     });
 
-    // error handling
+    pythonProcess.stdout.on('data', (data: Buffer) => {
+        res.status(200).send(JSON.parse(data.toString()));
+        return;
+    });
+
     pythonProcess.stderr.on('data', (data: Buffer) => {
         console.error(`stderr: ${data.toString()}`);
-        res.status(500).send(data.toString())
+        res.status(500).send(data.toString());
+        return;
     });
 });
 
@@ -280,10 +321,10 @@ app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Resp
     });
 });
 
-
-// listening on port
-app.listen(port, '0.0.0.0', (): void => {
-    console.log(`Server listening on port ${port}`);
-});
-
-module.exports = app;
+// Start server, if the backend is started (avoid starting server during testing)
+if (require.main === module) {
+    const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+    const server = app.listen(port, '0.0.0.0', (): void => {
+        console.log(`Server listening on port ${port}`);
+    });
+}
