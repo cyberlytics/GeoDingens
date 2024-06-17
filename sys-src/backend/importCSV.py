@@ -3,6 +3,8 @@ import pandas as pd
 import geopandas as gpd
 from json import loads
 from io import StringIO
+import string
+
 
 def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
     
@@ -47,7 +49,7 @@ def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
     
     # now try to create dataframe based on separator, decimal and dataheader
     try:
-        df = pd.read_csv(StringIO(csv_string), sep=separator, decimal=decimal, header=dataheader)
+        df = pd.read_csv(StringIO(csv_string), sep=separator, decimal=decimal, header=dataheader, engine='python')
     except:
         return "Exception! The value '" + decimal + "' for decimal and/or '" + separator + "' for separator seem to be incorrect!"
     
@@ -74,34 +76,22 @@ def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
     json_object = loads(json_string)
     return json_string
 
-"""
-# read data coming from node. This should be a string representing a csv file
-csv_string = sys.stdin.read()
-x_column = sys.stdin.read()
-y_column = sys.stdin.read()
-decimal = sys.stdin.read()
-separator = sys.stdin.read()
-dataheader = sys.stdin.read()
-
-# execute the import function on the csv_string
-try :
-    result = importCSV(csv_string, x_column, y_column)
-    # return result when success
-    print(result)
-except Exception as e:
-
-    # return exception when error
-    print(e)
-"""
-
+# run main function
 if __name__ == "__main__":
     if len(argv) == 7:
-        csv_string = argv[1]
-        x_column = argv[2]
-        y_column = argv[3]
+        csv_string_utf8 = argv[1]
+        # delete non utf-8 characters
+        csv_string =  ''.join(x for x in csv_string_utf8 if x in string.printable)
+        x_column_utf8 = argv[2]
+        # delete non utf-8 characters
+        x_column =  ''.join(x for x in x_column_utf8 if x in string.printable)
+        y_column_utf8 = argv[3]
+        # delete non utf-8 characters
+        y_column =  ''.join(x for x in y_column_utf8 if x in string.printable)
         decimal = argv[4]
         separator = argv[5]
         dataheader = argv[6]
+
 
         try :
             result = importCSV(csv_string, x_column, y_column, decimal, separator, dataheader)
