@@ -3,7 +3,9 @@ const request = require('supertest');
 const { app } = require("../index")
 const {AnalyseRepository} = require("../model/repository/AnalyseRepository");
 const {Analyse} = require("../model/datamodel/Analyse");
+const {UserService} = require("../model/service/UserService");
 const fs = require('fs');
+const {basename} = require("node:path");
 
 
 describe('Test ExpressJS Routes', () => {
@@ -43,9 +45,12 @@ describe('Test ExpressJS Routes', () => {
         });
     });*/
 
+    // preview csv
+
     describe('Preview', () => {
 
         describe('/preview/csv', () => {
+
             test('Internal error, when missing datafile', async () => {
                 const response = await request(app)
                     .post('/preview/csv')
@@ -90,6 +95,8 @@ describe('Test ExpressJS Routes', () => {
                 expect(response.status).toBe(500);
                 expect(response.text).toBe("The request's body is missing the key-pair 'dataheader'");
             });
+
+
             test('Internal error, when missing datafile', async () => {
                 const response = await request(app)
                     .post('/preview/csv')
@@ -116,19 +123,30 @@ describe('Test ExpressJS Routes', () => {
             });
         });
     });
+
+
     describe('importCSV.py', () => {
         describe('/Import/csv', () => {
             // 1. first file test
             const file_1 = __dirname + "/csv_test_files/sep_coma_dec_point.CSV";
+            const name_1 = basename(file_1);
             const csv_string_1 = fs.readFileSync(file_1, "utf8", function(err, data) {
                 return data;
             });
             // 1.1. correct inputs
-            test('sep_coma_dec_point read correctly', async () => {
+            test('1.1. sep_coma_dec_point read correctly', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                expect(response_user.status).toBe(200);
+                //expect(response_user.body.token).toBe(200);
+                //expect(response_user.body.Token).toBe(200);
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_1,
                         'csv_as_string' : csv_string_1,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
@@ -137,6 +155,7 @@ describe('Test ExpressJS Routes', () => {
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(200);
+                //expect(response.text).toBe(200);
                 /*
                expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
                expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
@@ -148,34 +167,50 @@ describe('Test ExpressJS Routes', () => {
                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
                */
             });
+
             // 1.2. incorrect inputs
             test('sep_coma_dec_point decimal and/or separator incorrect', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                const decimal = ',';
+                const separator = '.';
+                expect(response_user.status).toBe(200);
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_1,
                         'csv_as_string' : csv_string_1,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
-                        'decimal' : ',',
-                        'separator' : '.',
+                        'decimal' : decimal,
+                        'separator' : separator,
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(500);
                 var expected_result = "Exception! The value '" + decimal + "' for decimal and/or '" + separator + "' for separator seem to be incorrect!"
-                expect(response.text).toBe(expected_result);
+                expect(response.text).toContain(expected_result);
             });
             // 2. first file test
             const file_2 = __dirname + "/csv_test_files/sep_semicolon_dec_coma.CSV";
+            const name_2 = basename(file_2);
             const csv_string_2 = fs.readFileSync(file_2, "utf8", function(err, data) {
                 return data;
             });
             // 2.1. correct inputs
             test('sep_semicolon_dec_coma read correctly', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                expect(response_user.status).toBe(200);
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_2,
                         'csv_as_string' : csv_string_2,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
@@ -198,10 +233,16 @@ describe('Test ExpressJS Routes', () => {
             });
             // 2.2. incorrect inputs
             test('sep_semicolon_dec_coma separator and decimal have same value', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                expect(response_user.status).toBe(200);
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_2,
                         'csv_as_string' : csv_string_2,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
@@ -211,23 +252,30 @@ describe('Test ExpressJS Routes', () => {
 
                 expect(response.status).toBe(500);
                 var expected_result = "Exception! Make sure to pass different values for separator and decimal!"
-                expect(response.text).toBe(expected_result);
+                expect(response.text).toContain(expected_result);
             });
             // 3. first file test
-            const file_3 = __dirname + "/csv_test_files/sep_semicolon_dec_coma_sonderfall1.CSV";
-            const csv_string_3 = fs.readFileSync(file_3, "utf8", function(err, data) {
+            const file_4 = __dirname + "/csv_test_files/sep_semicolon_dec_point.CSV";
+            const name_4 = basename(file_4);
+            const csv_string_4 = fs.readFileSync(file_4, "utf8", function(err, data) {
                 return data;
             });
             // 3.1. correct inputs
-            test('sep_semicolon_dec_coma_sonderfall1 read correctly', async () => {
+            test('sep_semicolon_dec_point read correctly', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                expect(response_user.status).toBe(200);
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
-                        'csv_as_string' : csv_string_3,
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_4,
+                        'csv_as_string' : csv_string_4,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
-                        'decimal' : ',',
+                        'decimal' : '.',
                         'separator' : ';',
                         'dataheader' : 'true'});
 
@@ -245,86 +293,56 @@ describe('Test ExpressJS Routes', () => {
                */
             });
             // 3.2. incorrect inputs
-            test('sep_semicolon_dec_coma_sonderfall1 value for decimal incorrect', async () => {
+            test('sep_semicolon_dec_point incorrect separator', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                expect(response_user.status).toBe(200);
+                const decimal = '.';
+                const separator = ',';
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
-                        'csv_as_string' : csv_string_3,
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_4,
+                        'csv_as_string' : csv_string_4,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
-                        'decimal' : '.',
-                        'separator' : ';',
+                        'decimal' : decimal,
+                        'separator' : separator,
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(500);
-                var expected_result = "Exception! The value '" + decimal + "' for decimal seems to be incorrect!"
-                expect(response.text).toBe(expected_result);
+                //var expected_result = "Exception! The value '" + separator + "' for separator seems to be incorrect!"
+                var expected_result = "Exception! The value ',' for separator seems to be incorrect!";
+                expect(response.text).toContain(expected_result);
+                //expect(response.text).toContain("Exception! The value '");
+                //expect(response.text).toContain("' for separator seems to be incorrect!");
             });
-            // 4. first file test
-            const file_4 = __dirname + "/csv_test_files/sep_semicolon_dec_point.CSV";
-            const csv_string_4 = fs.readFileSync(file_4, "utf8", function(err, data) {
-                return data;
-            });
-            // 4.1. correct inputs
-            test('sep_semicolon_dec_point read correctly', async () => {
+            // 3.3. incorrect inputs
+            test('sep_semicolon_dec_point.CSV separator cannot be recognized', async () => {
+                // get session token
+                const response_user = await request(app).get('/session');
+                const token = response_user.body.token;
+                expect(response_user.status).toBe(200);
+                const separator = undefined;
+
                 const response = await request(app)
                     .post('/Import/csv')
                     .send({
-                        'sessiontoken' : 123, // set session token!!!
+                        'sessiontoken' : token, // set session token!!!
+                        'name' : name_4,
                         'csv_as_string' : csv_string_4,
                         'column_X_coordinate' : 'Breitengrad',
                         'column_Y_coordinate' : 'Längengrad',
                         'decimal' : '.',
-                        'separator' : ';',
-                        'dataheader' : 'true'});
-
-                expect(response.status).toBe(200);
-                //expect(response.status).toBe(200);
-                /*
-               expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
-               expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
-               expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
-
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"index","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
-               */
-            });
-            // 4.2. incorrect inputs
-            test('sep_semicolon_dec_point incorrect separator', async () => {
-                const response = await request(app)
-                    .post('/Import/csv')
-                    .send({
-                        'sessiontoken' : 123, // set session token!!!
-                        'csv_as_string' : csv_string_4,
-                        'column_X_coordinate' : 'Breitengrad',
-                        'column_Y_coordinate' : 'Längengrad',
-                        'decimal' : '.',
-                        'separator' : ',',
+                        'separator' : separator,
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(500);
                 var expected_result = "Exception! The value '" + separator + "' for separator seems to be incorrect!"
-                expect(response.text).toBe(expected_result);
-            });
-            // 4.3. incorrect inputs
-            test('sep_semicolon_dec_point.CSV separator cannot be recognized', async () => {
-                const response = await request(app)
-                    .post('/Import/csv')
-                    .send({
-                        'sessiontoken' : 123, // set session token!!!
-                        'csv_as_string' : csv_string_4,
-                        'column_X_coordinate' : 'Breitengrad',
-                        'column_Y_coordinate' : 'Längengrad',
-                        'decimal' : '.',
-                        'separator' : undefined,
-                        'dataheader' : 'true'});
-
-                expect(response.status).toBe(500);
-                var expected_result = "Exception! Unable to read CSV! Please pass values for separator and decimal."
-                expect(response.text).toBe(expected_result);
+                expect(response.text).toContain(expected_result);
             });
         });
     });

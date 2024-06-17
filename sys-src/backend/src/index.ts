@@ -66,7 +66,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
 
         // check request
         if (req.body === undefined) {
-            console.log(req)
+            //console.log(req)
             res.status(500).send("The request is missing a body");
             return;
         }
@@ -84,7 +84,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
         }
 
         // execute python function
-        const pythonProcess = spawn('python3', ['./importCSV.py',
+        const pythonProcess = spawn('python', ['./importCSV.py',
             req.body.csv_as_string,
             req.body.column_X_coordinate,
             req.body.column_Y_coordinate,
@@ -94,9 +94,10 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
 
         // receive results from python process
         pythonProcess.stdout.on('data', (data: any) => {
+            //res.status(200).send(data.toString());
             // send exception, that was found in the python code
             if (data.toString().slice(0, 10) == "Exception!") {
-                console.log("Exception " + data.toString());
+                //console.log("Exception " + data.toString());
                 res.status(500).send(data.toString());
 
             } else {
@@ -108,7 +109,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
 
         // error handling
         pythonProcess.stderr.on('data', (data: Buffer) => {
-            console.error(`stderr: ${data.toString()}`);
+            //console.error(`stderr: ${data.toString()}`);
             res.status(500).send(data.toString())
         });
 
@@ -151,7 +152,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     }
 
     // execute python function
-    const pythonProcess = spawn('python3', [
+    const pythonProcess = spawn('python', [
         './src/python/PreviewCsv.py',
         req.body.datafile,
         req.body.decimal,
@@ -169,7 +170,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     });
 
     pythonProcess.stderr.on('data', (data: Buffer) => {
-        console.error(`stderr: ${data.toString()}`);
+        //console.error(`stderr: ${data.toString()}`);
         res.status(500).send(data.toString());
         return;
     });
@@ -207,7 +208,7 @@ app.post('/data/[id]', (req: Request, res: Response): void => {
 app.post('/data/:analysisId/schema', jsonParser,  async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        console.log(req)
+        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -249,7 +250,7 @@ app.post('/data/add', (req: Request, res: Response): void => {
 app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        console.log(req)
+        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -298,7 +299,7 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
 app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        console.log(req)
+        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -325,6 +326,6 @@ app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Resp
 if (require.main === module) {
     const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
     const server = app.listen(port, '0.0.0.0', (): void => {
-        console.log(`Server listening on port ${port}`);
+        //console.log(`Server listening on port ${port}`);
     });
 }
