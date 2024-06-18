@@ -19,7 +19,19 @@ const cors = require("cors");
 app.use(cors())
 
 // python processes
-const { spawn } = require("child_process")
+const { spawn, execSync } = require("child_process")
+let pythonCommand: string = 'python';
+try {
+    execSync('python --version', { stdio: 'ignore' });
+    pythonCommand = 'python';
+} catch (error) {
+    try {
+        execSync('python3 --version', { stdio: 'ignore' });
+        pythonCommand = 'python3';
+    } catch (error) {
+        throw new Error('Python is not installed or not in PATH');
+    }
+}
 
 // create parsers
 var jsonParser = bodyParser.json() 			// application/json
@@ -84,7 +96,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
         }
 
         // execute python function
-        const pythonProcess = spawn('python', ['./importCSV.py',
+        const pythonProcess = spawn(pythonCommand, ['./importCSV.py',
             req.body.csv_as_string,
             req.body.column_X_coordinate,
             req.body.column_Y_coordinate,
@@ -152,7 +164,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     }
 
     // execute python function
-    const pythonProcess = spawn('python', [
+    const pythonProcess = spawn(pythonCommand, [
         './src/python/PreviewCsv.py',
         req.body.datafile,
         req.body.decimal,
@@ -160,6 +172,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
         req.body.dataheader]);
 
     pythonProcess.on('error', (error: Error) => {
+        console.log(error);
         res.status(500).send(`Error spawning python process: ${error.message}`);
         return;
     });
@@ -250,7 +263,6 @@ app.post('/data/add', (req: Request, res: Response): void => {
 app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -299,7 +311,6 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
 app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -326,6 +337,6 @@ app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Resp
 if (require.main === module) {
     const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
     const server = app.listen(port, '0.0.0.0', (): void => {
-        //console.log(`Server listening on port ${port}`);
+        console.log(`Server listening on port ${port}`);
     });
 }
