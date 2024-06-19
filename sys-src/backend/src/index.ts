@@ -10,6 +10,7 @@ import {DataService} from "./model/service/DataService";
 import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
 import {IProcess} from "./model/datamodel/IProcess";
+import {Process} from "./model/datamodel/Process";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -19,7 +20,19 @@ const cors = require("cors");
 app.use(cors())
 
 // python processes
-const { spawn } = require("child_process")
+const { spawn, execSync } = require("child_process")
+export let pythonCommand: string = 'python';
+try {
+    execSync('python --version', { stdio: 'ignore' });
+    pythonCommand = 'python';
+} catch (error) {
+    try {
+        execSync('python3 --version', { stdio: 'ignore' });
+        pythonCommand = 'python3';
+    } catch (error) {
+        throw new Error('Python is not installed or not in PATH');
+    }
+}
 
 // create parsers
 var jsonParser = bodyParser.json() 			// application/json
@@ -84,7 +97,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
         }
 
         // execute python function
-        const pythonProcess = spawn('python', ['./importCSV.py',
+        const pythonProcess = spawn(pythonCommand, ['./importCSV.py',
             req.body.csv_as_string,
             req.body.column_X_coordinate,
             req.body.column_Y_coordinate,
@@ -101,8 +114,8 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
                 res.status(500).send(data.toString());
 
             } else {
-                let dataSource: Data = new DataService().createData(JSON.parse(data.toString()), req.body.token); // req.body.token instead of req.bod.sessiontoken
-                let analysis: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token, dataSource.Id);
+                let dataSource: Data = new DataService().createData(JSON.parse(data.toString()), req.body.sessiontoken); // req.body.token instead of req.bod.sessiontoken
+                let analysis: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.sessiontoken, dataSource.Id);
                 res.status(200).json(analysis.Id);
             }
         });
@@ -152,7 +165,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     }
 
     // execute python function
-    const pythonProcess = spawn('python', [
+    const pythonProcess = spawn(pythonCommand, [
         './src/python/PreviewCsv.py',
         req.body.datafile,
         req.body.decimal,
@@ -160,6 +173,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
         req.body.dataheader]);
 
     pythonProcess.on('error', (error: Error) => {
+        console.log(error);
         res.status(500).send(`Error spawning python process: ${error.message}`);
         return;
     });
@@ -198,6 +212,56 @@ app.post('/analyse/[id]', (req: Request, res: Response): void => {
 app.post('/data/[id]', (req: Request, res: Response): void => {
     let id: string = req.body.dataId;
     res.status(200).send(DataRepository.Instance.getDatabyId(id))
+});
+
+/**
+ * Returns the data for an analysis with all processes applied
+ * request:     sessiontoken:       The token applied to a specific user. Used as identification
+ * response:    data:               The processed geodata a GeoJSON
+ */
+app.post('/data/:analysisId/processed/', jsonParser, async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        //console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.params.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    // iterate over each process and apply it to the original data source
+    new ProcessService().getProcessesForAnalysis(req.params.analysisId).then(async (processes: IProcess[]) => {
+        let data: Data = await new DataService().getDataForAnalysis(req.params.analysisId);
+        let geodata: JSON = data.Geodata;
+
+        for (const process of processes) {
+
+            // determine type of process
+            switch (process.constructor.name) {
+
+                case "SortProcess":
+                    await (process as SortProcess).applyToData(geodata).then((result: JSON): void => {
+                        geodata = result;
+                    }).catch((error: string): void => {
+                        res.status(500).send("Could not apply filter to data: " + error);
+                    });
+                    break;
+            }
+        }
+
+        res.status(200).send(geodata);
+    });
 });
 
 /**
@@ -250,7 +314,6 @@ app.post('/data/add', (req: Request, res: Response): void => {
 app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -276,7 +339,7 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
         res.status(500).send("The request's value 'order' is not one of the allowed values ['ascending', 'descending']");
     }
 
-    // check if send analysis exists
+    // check if analysis with sent id exists
     if (!await new AnalyseService().checkAnalysisExists(req.body.analysisId)) {
         res.status(500).send("Could not find analysis matching the requested analysisId");
     }
@@ -299,7 +362,6 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
 app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
-        //console.log(req)
         res.status(500).send("The request is missing a body");
         return;
     }
@@ -326,6 +388,6 @@ app.post('/process/all/:analysisId', jsonParser,  async (req: Request, res: Resp
 if (require.main === module) {
     const port: number = process.env.PORT ? parseInt(process.env.PORT) : 3000;
     const server = app.listen(port, '0.0.0.0', (): void => {
-        //console.log(`Server listening on port ${port}`);
+        console.log(`Server listening on port ${port}`);
     });
 }
