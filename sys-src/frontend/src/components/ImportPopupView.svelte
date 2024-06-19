@@ -99,11 +99,13 @@
 
                                 // close popup
                                 popupView.set("processView");
+
+                                // notify user and other components of data change
+                                notification.set(new INotification(NotificationType.SUCCESS, "Daten wurden erfolgreich importiert."));
+                                dispatch('dataImport');
                                 return;
                             }
                         });
-                        notification.set(new INotification(NotificationType.SUCCESS, "Daten wurden erfolgreich importiert."));
-                        dispatch('dataImport');
                     } else {
                         res.text().then((text: string) => {
                             notification.set(new INotification(NotificationType.CRITICAL, text));
