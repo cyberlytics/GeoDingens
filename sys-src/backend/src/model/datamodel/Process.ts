@@ -23,4 +23,10 @@ export abstract class Process  implements IProcess{
     get Analysis(): Analyse {
         return this.analysis;
     }
+
+    public async applyToData(data: JSON): Promise<JSON> {
+        return new Promise<JSON>((resolve, reject) => {
+            resolve(data);
+        });
+    }
 }
