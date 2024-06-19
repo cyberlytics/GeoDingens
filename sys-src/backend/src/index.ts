@@ -10,6 +10,7 @@ import {DataService} from "./model/service/DataService";
 import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
 import {IProcess} from "./model/datamodel/IProcess";
+import {Process} from "./model/datamodel/Process";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -20,7 +21,7 @@ app.use(cors())
 
 // python processes
 const { spawn, execSync } = require("child_process")
-let pythonCommand: string = 'python';
+export let pythonCommand: string = 'python';
 try {
     execSync('python --version', { stdio: 'ignore' });
     pythonCommand = 'python';
@@ -113,8 +114,8 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
                 res.status(500).send(data.toString());
 
             } else {
-                let dataSource: Data = new DataService().createData(JSON.parse(data.toString()), req.body.token); // req.body.token instead of req.bod.sessiontoken
-                let analysis: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.token, dataSource.Id);
+                let dataSource: Data = new DataService().createData(JSON.parse(data.toString()), req.body.sessiontoken); // req.body.token instead of req.bod.sessiontoken
+                let analysis: Analyse = new AnalyseService().createAnalyse(req.body.name, req.body.sessiontoken, dataSource.Id);
                 res.status(200).json(analysis.Id);
             }
         });
@@ -214,6 +215,56 @@ app.post('/data/[id]', (req: Request, res: Response): void => {
 });
 
 /**
+ * Returns the data for an analysis with all processes applied
+ * request:     sessiontoken:       The token applied to a specific user. Used as identification
+ * response:    data:               The processed geodata a GeoJSON
+ */
+app.post('/data/:analysisId/processed/', jsonParser, async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        //console.log(req)
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // check if send analysis exists
+    if (!await new AnalyseService().checkAnalysisExists(req.params.analysisId)) {
+        res.status(500).send("Could not find analysis matching the requested analysisId");
+    }
+
+    // iterate over each process and apply it to the original data source
+    new ProcessService().getProcessesForAnalysis(req.params.analysisId).then(async (processes: IProcess[]) => {
+        let data: Data = await new DataService().getDataForAnalysis(req.params.analysisId);
+        let geodata: JSON = data.Geodata;
+
+        for (const process of processes) {
+
+            // determine type of process
+            switch (process.constructor.name) {
+
+                case "SortProcess":
+                    await (process as SortProcess).applyToData(geodata).then((result: JSON): void => {
+                        geodata = result;
+                    }).catch((error: string): void => {
+                        res.status(500).send("Could not apply filter to data: " + error);
+                    });
+                    break;
+            }
+        }
+
+        res.status(200).send(geodata);
+    });
+});
+
+/**
  * Returns the columns of a datasource
  * request:     sessiontoken:       The token applied to a specific user. Used as identification
  * response:    schema:             The columns of the datasource as list of strings
@@ -288,7 +339,7 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
         res.status(500).send("The request's value 'order' is not one of the allowed values ['ascending', 'descending']");
     }
 
-    // check if send analysis exists
+    // check if analysis with sent id exists
     if (!await new AnalyseService().checkAnalysisExists(req.body.analysisId)) {
         res.status(500).send("Could not find analysis matching the requested analysisId");
     }
