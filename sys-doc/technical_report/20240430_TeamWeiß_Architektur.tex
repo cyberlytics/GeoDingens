@@ -104,17 +104,28 @@
 \maketitle
 
 \begin{abstract}
-Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
+% Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
+Geodingens helps users to display and process CSV files with coordinate columns in a map. In the architecture, the Svelte frontend communicates with the Node backend via express routes with the RestAPI. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python core for processing the imported data or the processing process specified by the user (e.g. sorting, buffering, etc.). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client. ...AWS.
 \end{abstract}
 
 % A list of IEEE Computer Society appoved keywords can be obtained at
 % http://www.computer.org/mc/keywords/keywords.htm
 \begin{IEEEkeywords}
-	template; lorem ipsum.
+	Geodata, Svelte, Node, Express, RestAPI, Leaflet, Geopandas, AWS
 \end{IEEEkeywords}
 
 \section{Problem definition and obectives}
+The main goal was to display CSV files with geometry columns correctly georeferenced in a background map and to be able to perform at least one additional processing step. This corresponds to our Minimal Viable Product (MVP). The main problems can be broken down as follows.
 
+\subsection{Import}
+Users should be able to upload their own data. It is important that invalid imports are recognized and at the same time valid data is processed. Although our program is limited to CSV - i.e. comma separated values - it is not always guaranteed that the data is separated by commas. The import must then be converted into a format suitable for Leaflet (GeoJSON).
+
+\subsection{Georeferencing}
+When visualizing geodata, it is essential to deal with coordinate systems and the coordinate reference system (CRS) - linking the coordinates with the location in the real world. In CSV files, the coordinates are usually divided into X and Y columns, which are to be converted to a geometry format. Geodingens relieves the user of the above-mentioned steps and enables simple conversion of the tabular information into a map. The correct selection of the X and Y columns by the user is relevant for the creation of the geometry.
+
+\subsection{Processing options}
+It should not only be possible to view the data, but also to manipulate it. This is done with the help of processing methods. Among these, our program provides the option of sorting (a column), selecting certain rows according to expressions and spatial processing by buffering. The processes change either the display in the map or in the table view, or possibly both. The display must be updated in each case so that the elements in the map match those in the table.  
+Each processing step is saved in a kind of process chain, as is each intermediate result. This enables the user to call up a past intermediate status without having to re-import and possibly repeat processing steps.
 
 \section{Technical architecture}
 The web application was divided into the modules \textit{frontend} and \textit{backend} and thus implemented as a client-server architecture. Due to its strong typification we decided to use \textbf{Typescript} instead of Javascript. To implement our frontend components we used \textbf{Svelte3} in combination with \textbf{TailwindCSS} and \textbf{PostCSS} as post-processor.\\[1ex]
@@ -135,6 +146,12 @@ Another used and important framework was \textbf{TailwindCSS}. TailwindCSS reloc
 
 
 \section{Testing}
+For testing, we used the Jest Framework for the backend and achieved a coverage of XX \%. For Frontend Testing we made use of Vitest and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
+
+\subsection{Backend Testing with Jest}
+
+
+\subsection{Frontend Testing with Vitest}
 
 
 \section{Result}
