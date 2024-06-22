@@ -121,7 +121,32 @@ The web application was divided into the modules \textit{frontend} and \textit{b
 There is no logic to be found in the frontend, this is realised entirely in the backend. All the frontend does, is handle user input and visualise the data as it comes from the server. For this use case, the server provides a \textbf{RestAPI}. This was implemented using \textbf{ExpressJs}. Otherwise \textbf{NodeJs} was used as the runtime environment. A \textbf{Python} core was implemented to realise necessary (\textbf{Geo}-)\textbf{Pandas} functionality.
 
 \subsection{Backend}
+For the backend architecture we use \textbf{Node.js} as a runtime environment outside of the browser based on the programming language Javascript. As a team, we decided to use the Typescript extension to build our data model with concrete classes and to use fixed data types in the programming environment. Essentially, the Node.js environment is responsible for these three main tasks in the backend:
+\begin{enumerate}
+	\item implement the data modell (User.ts, Analyse.ts, Data.ts, Process.ts, ...)
+	\item is responsible for the data storage and administration with the \textbf{service-} and \textbf{repository-pattern}
+	\item handle the backend-routing with the express.js framework
+\end{enumerate} 
+The data model can be summarized as follows:
+\begin{itemize}
+	\item when you call up the web application, a user object (User.ts) is automatically created with a unique session token
+	\item each analysis object (Analysis.ts) has exactly one user who created it, and a name with a unique Id
+	\item each analysis object also has a relation to exactly one data object (Data.ts) to which the analysis refers
+	\item the processing are mapped as a process object (Process.ts) and have a relation to the analysis to which they belong
+	\item the specified processes are realized as subclasses of the Process.ts
+\end{itemize}
+As we do not have a database connection, the data is stored temporarily in the backend. We use the repository pattern for this. Each class from the data model has a repository class, which can only be created once as an object in the runtime. The repository object contains a list as a private field in which the objects of the corresponding class from the data model are stored. Each repository has corresponding methods for manipulating and querying the list. The repository methods are called via so-called service classes. Analogous to the repository classes, all data model classes have a service class, where the application logic is implemented (see example code).
+%\paragraph{Exemple}\\
+\begin{lstlisting}
+//method in service class --> returns the Data object of a current analyse (application logic)
+getDataForAnalysis (analysisId: string)
 
+//used repository methods in the service method
+AnalyseRepository.Instance.getAnalysebyId(analysisId).GeodataId;
+DataRepository.Instance.getDatabyId(dataId);	
+\end{lstlisting}  
+The standard framework \textbf{Express.js} is used to create the APIs for communication with the frontend in the Node.js backend. The server logic is implemented with routes. In our architecture, we made sure to build the routes according to our model. So there is one main directory per class in the data model. The routes are located centrally in the index.ts typescript file in the root directory of the backend.\\
+In addition to Node.js, we use Python to read the imported data, process it if necessary and send it back to the Node.js backend as JSON with the help of GeoPandas, an established library for geodata processing. The data for the input is sent to the Python core in the csv format as a string with additional relevant meta information (decimal separators, geometry columns, ...). While the Python script, which is also located in the backend, is executed with the spawn command, the geopanda process is returned via stdout. 
 \subsection{Frontend}
 As already mentioned, there's no logic in the frontend. The frontend is broken down into individual components using Svelte3. Each component is isolated and, with a few exceptions, has no informations about its parent- or sibling components. Merely can they query their children's status using listeners.\\[1ex]
 The root component is called \textit{App.svelte}. This contains all components of the second layer (\textit{HeaderView}, \textit{AnalyseView}, \textit{MapView}, \textit{PopupContainer}, \textit{TableView}). It thus defines the rough layout of the web application. The components of the second layer contain even more child components themselves. In general, care has been taken to avoid low cohesion. Each component serves exactly one task and no more.
