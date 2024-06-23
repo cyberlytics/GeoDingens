@@ -98,6 +98,7 @@
                             } else {
                                 notification.set(new INotification(NotificationType.SUCCESS, "Analyse \'" + files[0].name + "\' wurde erfolgreich erstellt."));
                                 // close popup
+                                $currentAnalysisId = result;
                                 popupView.set("processView");
 
                                 // notify user and other components of data change
