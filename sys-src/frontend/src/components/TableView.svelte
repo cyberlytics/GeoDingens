@@ -81,7 +81,7 @@
             let iterator_row = 0;
             // iterate over features to add the data to a row in the table
             for (let feature of features) {
-                console.log("111")
+                //console.log("111")
                 let properties = feature.properties;
                 // increment for the cells within a row
                 let iterator_cell = 0;
@@ -89,7 +89,7 @@
                 let row = tbody.insertRow(iterator_row);
                 // iterate over cells in a row
                 for (let key in properties) {
-                    console.log("222")
+                    //console.log("222")
                     let cell = row.insertCell(iterator_cell);
                     cell.innerHTML = properties[key];
                     // increase increment for cells

@@ -1,7 +1,7 @@
 <div id="analyses" class="bg-background-dark" >
     <button></button>
-    {#each analyses as analyse}
-        <AnalyseButton
+    {#each $analyses as analyse}
+        <AnalyseButton on:dataImport={() => { dispatch('dataChange') }}
                 analyseButtonId= {analyse.id}
                 analyseName = {analyse.name}
                 buttonColor = {getRandomColor()}
@@ -22,19 +22,15 @@
 </style>
 
 <script lang="ts">
-    import {analyses} from "../stores";
+    import {analyses, currentAnalysisId} from "../stores";
     import AnalyseButton from "./AnalyseButton.svelte";
+    import {GeoJsonObject} from "geojson";
+    import {createEventDispatcher} from "svelte";
+    export let data :GeoJsonObject;
+
+    const dispatch = createEventDispatcher();
 
     const url: string = "http://localhost:3000/";
-    let analysestest: { id: string; name: string }[] = [
-        { id: "test00", name: "Test" },
-        { id: "test01", name: "Test1" },
-        { id: "test02", name: "Test2" },
-        { id: "test03", name: "Test3" },
-        { id: "test04", name: "Test4" }
-    ];
-
-
     //create random rgb color as button Color
     function getRandomColor(): string {
         const r = Math.floor(Math.random() * 256);
@@ -45,8 +41,11 @@
 
     //update analyse bar - all analyses will be shown as a icon
     $:{
+        data;
+        console.log("Fetch of all analyses")
+        console.log($currentAnalysisId)
         fetch('http://localhost:3000/analyse/all', {
-            method: 'POST',
+            method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -54,7 +53,8 @@
             // check result
             if (res.ok) {
                 res.json().then((result) => {
-                    analyses = result;
+                    console.log(result)
+                    analyses.set(result);
                 });
             } else {
                 console.log(res.body)
@@ -62,7 +62,6 @@
         }).catch(error => {
             console.log("Could not reach server.")
         });
-
     }
 
 

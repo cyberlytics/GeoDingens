@@ -1,15 +1,21 @@
 <script lang="ts">
     import {INotification, notification, currentAnalysisId} from "../stores";
     import {NotificationType} from "../NotificationType";
+    import {createEventDispatcher} from "svelte";
+
+    const dispatch = createEventDispatcher();
     export let analyseButtonId : string
     export let analyseName : string;
     export let buttonColor : string;
 
     const openAnalyse =  (analyseButtonId : string) => {
+        console.log(analyseButtonId)
         let dataButtonId: string;
         //change current analyseId
         currentAnalysisId.set(analyseButtonId)
+        dispatch('dataImport');
         //get dataId of current analyse
+        /*
         let url : string = 'http://localhost:3000/analyse/id'
         fetch(url, {
             method: 'POST',
@@ -54,6 +60,8 @@
                 ),
             );
         });
+
+         */
 
     };
 

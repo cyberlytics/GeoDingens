@@ -42,13 +42,15 @@
     }
 
 
+
+
 </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 <main>
     <Header class="header" ></Header>
     <MapView class="mapview" data={data}></MapView>
-    <AnalysesView class="analyseview"  ></AnalysesView>
+    <AnalysesView class="analyseview"  on:dataChange={ () => {getData()}} ></AnalysesView>
     <PopupContainer class="popupcontainer" on:dataChange={ () => {getData()}}></PopupContainer>
     <TableView class="tableview" ></TableView>
     <TableView class="tableview" data={data}></TableView>
