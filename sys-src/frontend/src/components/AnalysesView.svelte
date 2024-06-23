@@ -1,6 +1,6 @@
 <div id="analyses" class="bg-background-dark" >
     <button></button>
-    {#each analysestest as analyse}
+    {#each analyses as analyse}
         <AnalyseButton
                 analyseButtonId= {analyse.id}
                 analyseName = {analyse.name}

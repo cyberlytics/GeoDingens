@@ -28,13 +28,16 @@
     //update MapView with data
     const updateMapView = () => {
         if(data != null && map != null){
+            console.log("Karte wird geupdatet")
+            console.log(data)
             L.geoJSON(data).addTo(map);
+            console.log("Map is updated")
         }
-
     }
-
     //update MapView, when data change
     $:{
+        data;
+        console.log("Test")
         updateMapView()
     }
 
