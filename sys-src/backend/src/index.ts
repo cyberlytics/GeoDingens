@@ -106,7 +106,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
             req.body.dataheader ? "1" : "0"]);
 
         // receive results from python process
-        pythonProcess.stdout.on('data', (data: any) => {
+        pythonProcess.stdout.once('data', (data: any) => {
             //res.status(200).send(data.toString());
             // send exception, that was found in the python code
             if (data.toString().slice(0, 10) == "Exception!") {
@@ -121,7 +121,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
         });
 
         // error handling
-        pythonProcess.stderr.on('data', (data: Buffer) => {
+        pythonProcess.stderr.once('data', (data: Buffer) => {
             //console.error(`stderr: ${data.toString()}`);
             res.status(500).send(data.toString())
         });
@@ -146,6 +146,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     // check request
     if (req.body === undefined) {
         res.status(500).send("The request is missing a body");
+        return;
     }
     if (req.body.datafile === undefined) {
         res.status(500).send("The request's body is missing the key-pair 'datafile'");
@@ -172,18 +173,19 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
         req.body.separator,
         req.body.dataheader]);
 
-    pythonProcess.on('error', (error: Error) => {
+    pythonProcess.once('error', (error: Error) => {
         console.log(error);
         res.status(500).send(`Error spawning python process: ${error.message}`);
         return;
     });
 
-    pythonProcess.stdout.on('data', (data: Buffer) => {
+    pythonProcess.stdout.once('data', (data: Buffer) => {
+        //console.error(`stderr: ${data.toString()}`);
         res.status(200).send(JSON.parse(data.toString()));
         return;
     });
 
-    pythonProcess.stderr.on('data', (data: Buffer) => {
+    pythonProcess.stderr.once('data', (data: Buffer) => {
         //console.error(`stderr: ${data.toString()}`);
         res.status(500).send(data.toString());
         return;
