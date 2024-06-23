@@ -25,8 +25,17 @@
         map = map.setView([49, 11], 13);
     });
 
+    //update MapView with data
     const updateMapView = () => {
-        L.geoJSON(data).addTo(map);
+        if(data != null && map != null){
+            L.geoJSON(data).addTo(map);
+        }
+
+    }
+
+    //update MapView, when data change
+    $:{
+        updateMapView()
     }
 
 </script>

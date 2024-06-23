@@ -78,7 +78,7 @@
         background: theme('colors.background.light');
         display: grid;
         grid-gap: 5px;
-        grid-template-columns: 3% auto 22%;
+        grid-template-columns: 50px auto 22%;
         grid-template-rows:  40px 60% auto;
         grid-template-areas:
             "header1 header1 header1"

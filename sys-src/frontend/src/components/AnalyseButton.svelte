@@ -70,8 +70,8 @@
 
 <style>
     .analyseButton{
-        width: 76%;
-        height: 8%;
+        width: 40px;
+        height: 40px;
         float: left;
         margin: 10%;
     }
