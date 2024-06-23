@@ -1,3 +1,4 @@
+import subprocess
 from sys import argv, stderr, stdout, stdin, exit
 import pandas as pd
 import json
