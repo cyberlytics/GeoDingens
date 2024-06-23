@@ -88,6 +88,8 @@
                     })
                 }).then(res => {
                     // check result
+                    console.log(res)
+                    console.log("Testimport")
                     if (res.ok) {
                         res.json().then((result) => {
                             if (!result || result === "") {
@@ -95,8 +97,6 @@
                                 return;
                             } else {
                                 notification.set(new INotification(NotificationType.SUCCESS, "Analyse \'" + files[0].name + "\' wurde erfolgreich erstellt."));
-                                currentAnalysisId.set(result);
-
                                 // close popup
                                 popupView.set("processView");
 
@@ -120,7 +120,9 @@
                     );
                 });
             }
+            console.log($currentAnalysisId)
         }
+        console.log($currentAnalysisId)
     };
 </script>
 
@@ -222,7 +224,7 @@
     </div>
     <div class="flex flex-row justify-end gap-3 z-20">
         {#if previewData && previewData['data'] && previewData['schema'] && yColumn && xColumn && yColumn !== xColumn}
-            <button class="bg-green border-success-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { executeImport(); }}>Speichern</button>
+            <button class="bg-green border-success-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { executeImport(); console.log("Test")}}>Speichern</button>
         {:else}
             <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
         {/if}

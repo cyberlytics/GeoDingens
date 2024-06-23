@@ -11,12 +11,12 @@ export const currentAnalysisId: Writable<string> = writable("");
 
 // store of all analyses
 
-export let analyses : Writable<{ id: string; name: string }[]> = writable([
-    { id: "test00", name: "Test" },
-    { id: "test01", name: "Test1" },
-    { id: "test02", name: "Test2" },
-    { id: "test03", name: "Test3" },
-    { id: "test04", name: "Test4" }
+export let analyses : Writable<{ id: string; name: string; user: {}; geodataId: string}[]> = writable([
+    { id: "test00", name: "Test", user:{}, geodataId: "1" },
+    { id: "test01", name: "Test1",user:{}, geodataId: "1" },
+    { id: "test02", name: "Test2",user:{}, geodataId: "1"},
+    { id: "test03", name: "Test3",user:{},geodataId: "1" },
+    { id: "test04", name: "Test4",user:{},geodataId: "1" }
 ]);
 
 /** Stores current notifications such as warnings, errors or success messages */
