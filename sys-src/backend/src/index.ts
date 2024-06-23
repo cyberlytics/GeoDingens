@@ -172,18 +172,18 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
         req.body.separator,
         req.body.dataheader]);
 
-    pythonProcess.on('error', (error: Error) => {
+    pythonProcess.once('error', (error: Error) => {
         console.log(error);
         res.status(500).send(`Error spawning python process: ${error.message}`);
         return;
     });
 
-    pythonProcess.stdout.on('data', (data: Buffer) => {
+    pythonProcess.stdout.once('data', (data: Buffer) => {
         res.status(200).send(JSON.parse(data.toString()));
         return;
     });
 
-    pythonProcess.stderr.on('data', (data: Buffer) => {
+    pythonProcess.stderr.once('data', (data: Buffer) => {
         //console.error(`stderr: ${data.toString()}`);
         res.status(500).send(data.toString());
         return;
@@ -352,6 +352,40 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
     await new ProcessService().addProcess(process);
 
     res.status(200).send();
+});
+
+/**
+ * Deletes an existing process
+ * Request:     sessiontoken:   The token applied to a specific user. Used as identification
+ * Response:
+ */
+app.post('process/:processId/delete', jsonParser, async (req: Request, res: Response): Promise<void> => {
+    // check request
+    if (req.body === undefined) {
+        res.status(500).send("The request is missing a body");
+        return;
+    }
+    if (req.body.sessiontoken === undefined) {
+        res.status(500).send("There was no session token provided");
+        return;
+    }
+    if (!await new UserService().checkSessiontoken(req.body.sessiontoken)) {
+        res.status(500).send("The provided session token is not valid");
+        return;
+    }
+
+    // check if process exists
+    if (!await new ProcessService().checkProcessExists(req.params.processId)) {
+        res.status(500).send("Could not find process matching the requested processId");
+    }
+
+    new ProcessService().getProcessById(req.params.processId).then(async (process: IProcess) => {
+        await new ProcessService().deleteProcess(process);
+        res.status(200).send();
+
+    }).catch((error: string) => {
+        res.status(500).send("There was an error while deleting process: " + error);
+    });
 });
 
 /**

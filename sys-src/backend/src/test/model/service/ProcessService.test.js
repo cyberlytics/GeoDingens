@@ -110,6 +110,81 @@ describe('ProcessService', () => {
         expect(result).toBeDefined();
         expect(result.length).toBe(0);
     });
+    test('Check correct true-positive return value of checkProcessExists()', async () => {
+        // arrange
+        let process1 = new MockProcess();
+        let process2 = new MockProcess();
+        MockProcessRepository.Instance.create(process1);
+        MockProcessRepository.Instance.create(process2);
+
+        // act
+        let result = await service.checkProcessExists(process1.Id);
+
+        // assert
+        expect(result).toBe(true);
+    });
+    test('Check correct true-negative return value of checkProcessExists()', async () => {
+        // arrange
+        let process1 = new MockProcess();
+        let process2 = new MockProcess();
+        MockProcessRepository.Instance.create(process1);
+        MockProcessRepository.Instance.create(process2);
+
+        // act
+        let result = await service.checkProcessExists("randomFalseId1278439758");
+
+        // assert
+        expect(result).toBe(false);
+    });
+    test('Check correct true-negative return value of checkProcessExists() if id is empty', async () => {
+        // arrange
+        let process1 = new MockProcess();
+        let process2 = new MockProcess();
+        MockProcessRepository.Instance.create(process1);
+        MockProcessRepository.Instance.create(process2);
+
+        // act
+        let result = await service.checkProcessExists("");
+
+        // assert
+        expect(result).toBe(false);
+    });
+    test('Check correct true-negative return value of checkProcessExists() if no process exists', async () => {
+        // act
+        let result = await service.checkProcessExists("randomFalseId1278439758");
+
+        // assert
+        expect(result).toBe(false);
+    });
+    test('Check for correct function of getProcessById()', async () => {
+        // arrange
+        let process1 = new MockProcess();
+        let process2 = new MockProcess();
+        MockProcessRepository.Instance.create(process1);
+        MockProcessRepository.Instance.create(process2);
+
+        // act
+        let result = await service.getProcessById(process1.Id);
+
+        // assert
+        expect(result).toBe(process1);
+    });
+    test('Check for correct function of deleteProcess()', async () => {
+        // arrange
+        let process1 = new MockProcess();
+        let process2 = new MockProcess();
+        MockProcessRepository.Instance.create(process1);
+        MockProcessRepository.Instance.create(process2);
+
+        // act
+        await service.deleteProcess(process1);
+        let result1 = await service.checkProcessExists(process1.Id);
+        let result2 = await service.checkProcessExists(process2.Id);
+
+        // assert
+        expect(result1).toBe(false);
+        expect(result2).toBe(true);
+    });
 
 
     describe('MockUserRepository does not yet exists', () => {
@@ -129,6 +204,13 @@ describe('ProcessService', () => {
             expect(ProcessRepository.Instance.getAll().length).toBe(1);
             expect(ProcessRepository.Instance.getAll()[0]).toBeDefined();
             expect(ProcessRepository.Instance.getAll()[0]).toBe(process);
+        });
+        test('Check correct true-negative return value of checkProcessExists() if no process exists', async () => {
+            // act
+            let result = await service.checkProcessExists("randomFalseId1278439758");
+
+            // assert
+            expect(result).toBe(false);
         });
     })
 });

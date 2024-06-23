@@ -13,11 +13,17 @@ import {IProcess} from "./IProcess";
  */
 export abstract class Process  implements IProcess{
 
+    private id: string;
     private analysis: Analyse;
 
     public constructor(analysis: Analyse) {
 
+        this.id = crypto.randomUUID();
         this.analysis = analysis;
+    }
+
+    get Id(): string {
+        return this.id;
     }
 
     get Analysis(): Analyse {

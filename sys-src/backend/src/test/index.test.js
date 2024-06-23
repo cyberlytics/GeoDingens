@@ -122,6 +122,80 @@ describe('Test ExpressJS Routes', () => {
                 expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
             });
         });
+
+        describe('/process/delete/:processId', () => {
+
+            test('Internal error, when missing datafile', async () => {
+                const response = await request(app)
+                    .post('/preview/csv')
+                    .send({
+                        'decimal' : '.',
+                        'separator' : ',',
+                        'dataheader' : 'true'});
+
+                expect(response.status).toBe(500);
+                expect(response.text).toBe("The request's body is missing the key-pair 'datafile'");
+            });
+            test('Internal error, when missing decimal', async () => {
+                const response = await request(app)
+                    .post('/preview/csv')
+                    .send({
+                        'datafile' : '',
+                        'separator' : ',',
+                        'dataheader' : 'true'});
+
+                expect(response.status).toBe(500);
+                expect(response.text).toBe("The request's body is missing the key-pair 'decimal'");
+            });
+            test('Internal error, when missing separator', async () => {
+                const response = await request(app)
+                    .post('/preview/csv')
+                    .send({
+                        'datafile' : '',
+                        'decimal' : ',',
+                        'dataheader' : 'true'});
+
+                expect(response.status).toBe(500);
+                expect(response.text).toBe("The request's body is missing the key-pair 'separator'");
+            });
+            test('Internal error, when missing datafile', async () => {
+                const response = await request(app)
+                    .post('/preview/csv')
+                    .send({
+                        'datafile' : '',
+                        'decimal' : '.',
+                        'separator' : ',',});
+
+                expect(response.status).toBe(500);
+                expect(response.text).toBe("The request's body is missing the key-pair 'dataheader'");
+            });
+
+
+            test('Internal error, when missing datafile', async () => {
+                const response = await request(app)
+                    .post('/preview/csv')
+                    .send({
+                        'datafile' : 'id,name,val\n' +
+                            '1001,\'BMW\',10\n' +
+                            '1002,\'Audi\',8\n' +
+                            '1003,\'VW\',2\n' +
+                            '1004,\'Mercedes\',1\n' +
+                            '1005,\'Porsche\',20',
+                        'decimal' : '.',
+                        'separator' : ',',
+                        'dataheader' : 'true'});
+
+                expect(response.status).toBe(200);
+                expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
+                expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
+                expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
+
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"index","type":"integer"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
+            });
+        });
     });
 
 
