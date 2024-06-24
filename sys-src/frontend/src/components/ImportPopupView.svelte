@@ -22,7 +22,7 @@
         if (decimal !== "" && separator != "") {
 
             let reader = new FileReader();
-            reader.readAsText(files[0], "UTF-8");
+            reader.readAsText(files[0], "ISO-8859-1"); //UTF-8 //ISO-8859-1
             reader.onload = function (evt) {
 
                 fetch('http://localhost:3000/preview/csv', {
@@ -67,7 +67,7 @@
     const executeImport = () => {
         if (decimal !== "" && separator != "" && xColumn != "" && yColumn != "" && header != "" && files && files[0]) {
             let reader = new FileReader();
-            reader.readAsText(files[0], "UTF-8");
+            reader.readAsText(files[0], "ISO-8859-1"); //UTF-8 //ISO-8859-1
             reader.onload = function (evt) {
 
                 // send csv content to server and receive the id of the newly created analysis

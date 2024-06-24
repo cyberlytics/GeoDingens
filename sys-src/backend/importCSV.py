@@ -79,15 +79,9 @@ def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
 # run main function
 if __name__ == "__main__":
     if len(argv) == 7:
-        csv_string_utf8 = argv[1]
-        # delete non utf-8 characters
-        csv_string =  ''.join(x for x in csv_string_utf8 if x in string.printable)
-        x_column_utf8 = argv[2]
-        # delete non utf-8 characters
-        x_column =  ''.join(x for x in x_column_utf8 if x in string.printable)
-        y_column_utf8 = argv[3]
-        # delete non utf-8 characters
-        y_column =  ''.join(x for x in y_column_utf8 if x in string.printable)
+        csv_string = argv[1]
+        x_column = argv[2]
+        y_column = argv[3]
         decimal = argv[4]
         separator = argv[5]
         dataheader = argv[6]
