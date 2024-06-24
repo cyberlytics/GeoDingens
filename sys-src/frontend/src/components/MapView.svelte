@@ -9,6 +9,7 @@
 
     let map: L.Map;
     let mapElement: HTMLDivElement;
+    let masc;
 
     //create leaflet viewer with openstreetmap
     onMount(() => {
@@ -18,19 +19,52 @@
             layers: 'by_dtk500'
         }).addTo(map);
         */
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        masc = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
+        });
+        masc.addTo(map)
         map = map.setView([49, 11], 13);
-    });
 
-    //update MapView with data
+    });
+    //
+    function pointToLay(feature, latlng): L.Layer {
+        return L.circleMarker(latlng, {
+            radius: 8,
+            fillColor: '#ff7800',
+            color: '#000',
+            weight: 1,
+            opacity: 1,
+            fillOpacity: 0.8
+        });
+    }
+    // Stil festlegen
+    let  pointstyle =  {
+            color: getRandomColor(),
+            weight: 2,
+            opacity: 1
+        };
+
+        //update MapView with data
     const updateMapView = () => {
         if(data != null && map != null){
+            map.eachLayer(function(layer){
+                if (layer !== masc){
+                    map.removeLayer(layer);
+                }
+
+            });
             console.log("Karte wird geupdatet")
             console.log(data)
-            L.geoJSON(data).addTo(map);
+            L.geoJSON(data, {style: pointstyle,
+                pointToLayer: pointToLay,
+                onEachFeature: function (feature, layer) {
+                    if (feature.properties && feature.properties.name) {
+                        layer.bindPopup(feature.properties.name);
+                    }
+                }
+
+            }).addTo(map);
             console.log("Map is updated")
         }
     }
@@ -39,6 +73,13 @@
         data;
         console.log("Test")
         updateMapView()
+    }
+
+    function getRandomColor(): string {
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        return `rgb(${r}, ${g}, ${b})`;
     }
 
 </script>

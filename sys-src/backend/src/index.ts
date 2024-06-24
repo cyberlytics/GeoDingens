@@ -11,6 +11,7 @@ import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
 import {IProcess} from "./model/datamodel/IProcess";
 import {Process} from "./model/datamodel/Process";
+import {ProcessRepository} from "./model/repository/ProcessRepository";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -201,17 +202,20 @@ app.post('/analyse/add', jsonParser, (req: Request, res: Response): void => {
 
 //get list of all analyses
 app.get('/analyse/all', (req: Request, res: Response): void => {
-    res.status(200).send(UserRepository.Instance.getAll())
+    if (AnalyseRepository.Instance === undefined) {
+        new AnalyseRepository();
+    }
+    res.status(200).send(AnalyseRepository.Instance.getAll())
 });
 
 //get analyse-object by id
-app.post('/analyse/[id]', (req: Request, res: Response): void => {
+app.post('/analyse/id', (req: Request, res: Response): void => {
     let id: string = req.body.analyseId;
     res.status(200).send(AnalyseRepository.Instance.getAnalysebyId(id))
 });
 
 //get data
-app.post('/data/[id]', (req: Request, res: Response): void => {
+app.post('/data/id', (req: Request, res: Response): void => {
     let id: string = req.body.dataId;
     res.status(200).send(DataRepository.Instance.getDatabyId(id))
 });
