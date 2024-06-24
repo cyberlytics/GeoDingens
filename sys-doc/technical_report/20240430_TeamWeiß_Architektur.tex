@@ -105,87 +105,79 @@
 
 \begin{abstract}
 % Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
-Geodingens helps users to display and process CSV files with coordinate columns in a map. In the architecture, the Svelte frontend communicates with the Node backend via express routes with the RestAPI. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python core for processing the imported data or the processing process specified by the user (e.g. sorting, buffering, etc.). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client. ...AWS.
+Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte frontend communicates with the Node.js backend via the RestAPI routes with Express.js. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python core for processing the imported data or the processing process specified by the user (e.g. sorting, buffering, etc.). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
 \end{abstract}
 
 % A list of IEEE Computer Society appoved keywords can be obtained at
 % http://www.computer.org/mc/keywords/keywords.htm
 \begin{IEEEkeywords}
-	Geodata, Svelte, Node, Express, RestAPI, Leaflet, Geopandas, AWS
+	Geodata, Svelte, Node.js, Express.js, TailwindCSS, RestAPI, Leaflet, Geopandas
 \end{IEEEkeywords}
 
 \section{Problem definition and obectives}
 The main goal was to display CSV files with geometry columns correctly georeferenced in a background map and to be able to perform at least one additional processing step. This corresponds to our Minimal Viable Product (MVP). The main problems can be broken down as follows.
 
 \subsection{Import}
-Users should be able to upload their own data. It is important that invalid imports are recognized and at the same time valid data is processed. Although our program is limited to CSV - i.e. comma separated values - it is not always guaranteed that the data is separated by commas. The import must then be converted into a format suitable for Leaflet (GeoJSON).
+Users should be able to upload their own data. It is important that invalid imports are recognized and at the same time valid data is processed. Although our program is limited to \textbf{CSV} (comma separated values). It is not always guaranteed that the data is separated by commas. The import must then be converted into a format suitable for Leaflet (\textbf{GeoJSON}).
 
 \subsection{Georeferencing}
-When visualizing geodata, it is essential to deal with coordinate systems and the coordinate reference system (CRS) - linking the coordinates with the location in the real world. In CSV files, the coordinates are usually divided into X and Y columns, which are to be converted to a geometry format. Geodingens relieves the user of the above-mentioned steps and enables simple conversion of the tabular information into a map. The correct selection of the X and Y columns by the user is relevant for the creation of the geometry.
+When visualizing geodata, it is essential to deal with coordinate systems and the coordinate reference system (CRS). The coordinate reference system is necessary for linking the coordinates with the location in the real world. In CSV files, the coordinates are usually divided into X and Y columns, which are to be converted to a geometry format. Geodingens relieves the user of the above-mentioned steps and enables simple conversion of the tabular information into a map. The correct selection of the X and Y columns by the user is relevant for the creation of the geometry.
 
 \subsection{Processing options}
-It should not only be possible to view the data, but also to manipulate it. This is done with the help of processing methods. Among these, our program provides the option of sorting (a column), selecting certain rows according to expressions and spatial processing by buffering. The processes change either the display in the map or in the table view, or possibly both. The display must be updated in each case so that the elements in the map match those in the table.  
+It should not only be possible to view the data, but also to manipulate it. This is done with the help of processing methods. A process in our case is a single unit of work, that is created by the user and then applied on to the current data. Among these, our program provides the option of sorting (a column), selecting certain rows according to expressions and spatial processing by buffering. The processes change either the display in the map or in the table view, or possibly both. The display must be updated in each case so that the elements in the map match those in the table.  
 Each processing step is saved in a kind of process chain, as is each intermediate result. This enables the user to call up a past intermediate status without having to re-import and possibly repeat processing steps.
 
 \section{Technical architecture}
 The web application was divided into the modules \textit{frontend} and \textit{backend} and thus implemented as a client-server architecture. Due to its strong typification we decided to use \textbf{Typescript} instead of Javascript. To implement our frontend components we used \textbf{Svelte3} in combination with \textbf{TailwindCSS} and \textbf{PostCSS} as post-processor.\\[1ex]
-There is no logic to be found in the frontend, this is realised entirely in the backend. All the frontend does, is handle user input and visualise the data as it comes from the server. For this use case, the server provides a \textbf{RestAPI}. This was implemented using \textbf{ExpressJs}. Otherwise \textbf{NodeJs} was used as the runtime environment. A \textbf{Python} core was implemented to realise necessary (\textbf{Geo}-)\textbf{Pandas} functionality.
+There is no logic to be found in the frontend, this is realised entirely in the backend. The only purpose of the frontend is to handle user input and visualise the data as it comes from the server. For this use case the server provides a \textbf{RestAPI}. This was implemented using \textbf{Express.js}. Furthermore \textbf{Node.js} was used as the runtime environment. A \textbf{Python} core was implemented to realise necessary (\textbf{Geo}-)\textbf{Pandas} functionality.
 
 \subsection{Backend}
-For the backend architecture we use \textbf{Node.js} as a runtime environment outside of the browser based on the programming language Javascript. As a team, we decided to use the Typescript extension to build our data model with concrete classes and to use fixed data types in the programming environment. Essentially, the Node.js environment is responsible for these three main tasks in the backend:
+For the backend architecture we use \textbf{Node.js} as a runtime environment outside of the browser based on the programming language Javascript. As a team, we decided to use the Typescript extension to use fixed data types in the programming environment. Essentially, the Node.js environment is responsible for these three main tasks in the backend:
 \begin{enumerate}
 	\item implement the data modell (User.ts, Analyse.ts, Data.ts, Process.ts, ...)
-	\item is responsible for the data storage and administration with the \textbf{service-} and \textbf{repository-pattern}
-	\item handle the backend-routing with the express.js framework
+	\item data storing and administration by the use of \textbf{Service-} and \textbf{Repositorypattern}
+	\item handling the backend-routing with the express.js framework
 \end{enumerate} 
 The data model can be summarized as follows:
 \begin{itemize}
-	\item when you call up the web application, a user object (User.ts) is automatically created with a unique session token
-	\item each analysis object (Analysis.ts) has exactly one user who created it, and a name with a unique Id
+	\item when starting the web application, a user object (User.ts) is automatically generated with a unique session token
+	\item each analysis object (Analysis.ts) has exactly one user (the creater), and a name with a unique Id
 	\item each analysis object also has a relation to exactly one data object (Data.ts) to which the analysis refers
-	\item the processing are mapped as a process object (Process.ts) and have a relation to the analysis to which they belong
+	\item the processes are mapped as a process object (Process.ts) and have a relation to the analysis to which they belong
 	\item the specified processes are realized as subclasses of the Process.ts
 \end{itemize}
-As we do not have a database connection, the data is stored temporarily in the backend. We use the repository pattern for this. Each class from the data model has a repository class, which can only be created once as an object in the runtime. The repository object contains a list as a private field in which the objects of the corresponding class from the data model are stored. Each repository has corresponding methods for manipulating and querying the list. The repository methods are called via so-called service classes. Analogous to the repository classes, all data model classes have a service class, where the application logic is implemented (see example code).
-%\paragraph{Exemple}\\
-\begin{lstlisting}
-//method in service class --> returns the Data object of a current analyse (application logic)
-getDataForAnalysis (analysisId: string)
-
-//used repository methods in the service method
-AnalyseRepository.Instance.getAnalysebyId(analysisId).GeodataId;
-DataRepository.Instance.getDatabyId(dataId);	
-\end{lstlisting}  
-The standard framework \textbf{Express.js} is used to create the APIs for communication with the frontend in the Node.js backend. The server logic is implemented with routes. In our architecture, we made sure to build the routes according to our model. So there is one main directory per class in the data model. The routes are located centrally in the index.ts typescript file in the root directory of the backend.\\
-In addition to Node.js, we use Python to read the imported data, process it if necessary and send it back to the Node.js backend as JSON with the help of GeoPandas, an established library for geodata processing. The data for the input is sent to the Python core in the csv format as a string with additional relevant meta information (decimal separators, geometry columns, ...). While the Python script, which is also located in the backend, is executed with the spawn command, the geopanda process is returned via stdout. 
+As we do not have a database connection, the data is stored temporarily in the backend. For this case we use the repository pattern. Each class from the data model has a repository class, which can only be created once as an object in the runtime. The repository object contains a list as a private field in which the objects of the corresponding class from the data model are stored. Each repository has corresponding methods for manipulating and querying the list. The repository methods are called via so-called service classes. Similar to the repository classes, all data model classes have a service class, where the application logic is implemented (see example code).
+ 
+The standard framework \textbf{Express.js} is used to create the API to enable communication between the frontend and the Node.js backend. The server logic is implemented with routes. In our architecture, we made sure to build the routes according to our model. So there is one main directory per class in the data model. The routes are located centrally in the index.ts typescript file in the root directory of the backend.\\
+In addition to Node.js, we use Python to read the imported data, process it if necessary and send it back to the Node.js backend as JSON with the help of GeoPandas, an established library for geodata processing. The data for the input is sent to the Python core in the csv format as a string together with relevant meta information (decimal separators, geometry columns, ...). While the Python script, which is also located in the backend, is executed with the spawn command, the geopandas result is returned via stdout. 
 
 \subsection{Frontend}
 
-As already mentioned, there's no logic in the frontend. The frontend is broken down into individual components using Svelte3. Each component is isolated and, with a few exceptions, has no informations about its parent- or sibling components. Merely can they query their children's status using listeners.\\[1ex]
-The root component is called \textit{App.svelte}. This contains all components of the second layer (\textit{HeaderView}, \textit{AnalyseView}, \textit{MapView}, \textit{PopupContainer}, \textit{TableView}). It thus defines the rough layout of the web application. The components of the second layer contain even more child components themselves. In general, care has been taken to avoid low cohesion. Each component serves exactly one task and no more.
-For communication between child and parent components, Svelte's \textit{Event/Listener}-system was used. The leaf components receive userinput, which can be a button click or the filling in of a form. Though not every userinput leads to a server communication. But if it does, the sending component calls an event called "\textit{dataChange}". This event then is passed from component to component until it reaches the root component \textit{App.svelte}. This one fetches an updated version of the data from the server and distributes it to the components.\\[1ex]
-For this server communication the \textbf{FetchAPI} is used asynchronously, to avoid freezes. If the application cannot reach the server, or a status code other than 2XX is returned, the user gets notified using a notification popup.\\[1ex]
-This popup uses a different form of inter-component communication than event/listener, namely \textit{Svelte-Stores}. A svelte-store can be accessed by any component and can be readable or writeable among others. Through svelte's reactivity each component learns, when the value of a store changes. Svelte then takes care of rerendering affected components. Another important use case of svelte-stores are our \textit{session tokens}. At startup, the application fetches a new session token from the server and stores it in a store. Normaly the token souldn't change during life cycle of the application, but it is used in every CRUD operation to identify the client. This ensures that the server sends the correct data associated with the client.\\[1ex]
+As already mentioned, there's no logic in the frontend. The frontend is broken down into individual components using Svelte3. Each component is isolated and, with a few exceptions, has no informations about its parent- or sibling components. They can merely query their children's status using listeners.\\[1ex]
+The root component is called \textit{App.svelte}. This contains all components of the second layer (\textit{HeaderView}, \textit{AnalyseView}, \textit{MapView}, \textit{PopupContainer}, \textit{TableView}). Thus it defines the rough layout of the web application. The components of the second layer contain even more child components themselves. In general, we paid attention to avoid low cohesion. Each component serves exactly one task.
+For communication between child and parent components, Svelte's \textit{Event/Listener}-system was used. The leaf components receive userinput, which can be a button click or the interaction with a form. Though not every userinput leads to a server communication. But if it does, the sending component calls an event called "\textit{dataChange}". This event is then passed from component to component until it reaches the root component \textit{App.svelte}, whitch fetches an updated version of the data from the server and distributes it to the components.\\[1ex]
+For server communication the \textbf{FetchAPI} is used asynchronously to avoid freezes. If the application cannot reach the server, or a status code other than 2XX is returned, the user gets notified using a notification popup.\\[1ex]
+This popup uses \textit{Svelte-Stores} for a inter-component communication instead of event/listener. A svelte-store can be accessed by any component and is either readable or writeable among other options. Through svelte's reactivity each component recognizes, when the value of a store changes. Svelte then takes care of rerendering affected components. Another important use case of svelte-stores are our \textit{session tokens}. At startup the application fetches a new session token from the server and stores it in a svelte store. Normaly the token shouldn't change during the lifetime of the application, but it is used in every CRUD operation to identify the client. This ensures that the server sends the correct data associated with the client.\\[1ex]
 Other built-in features, that spoke in favour of using Svelte were its integrated rendering logic as well as the easy-to-use transitions. The latter makes the application more visually appealing. Both were used extensively in Geodingens.\\[1ex]
 Another used and important framework was \textbf{TailwindCSS}. TailwindCSS relocates bulky CSS code into the '\textit{class}' tags of each HTML element. Therefore the styling takes places directly at the affected elements, improving readability and speeding up development. In addition TailwindCSS offers a simple approach to implementing responsive design through so-called \textit{utilities}. We were also able to achieve a consistent color scheme using Tailwind's capability to create custom templates.
 
 \subsection{Rest API}
 
-For the communication between server and client we implemented a RestAPI using \textbf{expressJs}. As already mentioned we are using a session token to identify each client. Because this token needs to be sent with each request, all routes are implemented as post request.\\[1ex]
-According to the business datamodel the routes were subdivided into the categories \glqq import\grqq, \glqq process\grqq, \glqq data\grqq, \glqq analysis\grqq and \glqq user\grqq. Each route provides at least the standard crud functionalities create, read, update and delete. A special case was the category "preview", which does not access the data keeping in the backend. "Preview" simply returns a preview of what a file would look like, after it got imported.\\[1ex]
+For the communication between server and client we implemented a RestAPI using \textbf{Express.js}. As already mentioned we are using a session token to identify each client. Because this token needs to be sent with each request, all routes are implemented as post request.\\[1ex]
+According to the business datamodel the routes were subdivided into the categories \glqq import\grqq, \glqq process\grqq, \glqq data\grqq, \glqq analysis\grqq\ and \glqq user\grqq. Each route provides at least the standard CRUD functionalities create, read, update and delete. A special case was the category "preview", which does not access the data keeping in the backend. \glqq Preview\grqq\  simply returns a preview of what a file would look like, after it got imported.\\[1ex]
 During implementation of the routes, we paid attention to clearly specify the interface and correctly handle possible errors. This was done to avoid a crash of the server at any time.
 
 \section{Testing}
-For testing, we used the Jest Framework for the backend and achieved a coverage of XX \%. For Frontend Testing we made use of Vitest and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
+For testing we used the \textbf{Jest} framework for the backend and achieved a coverage of XX \%. For frontend testing we made use of \textbf{Vitest} and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
 
 \section{Result}
 
 
 \section{Reflexion and outlook}
 
-To further extend the application area of the application, it would be necessary to include more processes. Examples could include mroe complex filters or even buffers.\\[1ex]
-Further on it could be userfull for the user, if data would be stored consistently on our server. For this purpose it would be necessary to implement a database as well as a authentification system such as \textbf{OAuth 2.0}.\\[1ex]
-A visual improvement could be the implementation of additional map functions. Possibilities would be, for example, the coloring of geodata dependent on a attribute of them. Or the customization of symbols and sizes as well.\\[1ex]
+To further extend the area of the application, it would be necessary to include more processes. Examples could include more complex filters or even buffers.\\[1ex]
+Furthermore it could be useful for the user, if data would be stored consistently on our server. For this purpose it would be necessary to implement a database as well as a authentification system such as \textbf{OAuth 2.0}.\\[1ex]
+The web application could be improved visually by the implementation of additional map functions. Possibilities would be for example the coloring of geodata depending based on attribute values or the customization of map icons and sizes as well.\\[1ex]
 Nonetheless all goals of the MVP have been achieved.
 
 
