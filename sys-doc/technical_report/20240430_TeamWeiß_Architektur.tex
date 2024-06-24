@@ -158,7 +158,9 @@ DataRepository.Instance.getDatabyId(dataId);
 \end{lstlisting}  
 The standard framework \textbf{Express.js} is used to create the APIs for communication with the frontend in the Node.js backend. The server logic is implemented with routes. In our architecture, we made sure to build the routes according to our model. So there is one main directory per class in the data model. The routes are located centrally in the index.ts typescript file in the root directory of the backend.\\
 In addition to Node.js, we use Python to read the imported data, process it if necessary and send it back to the Node.js backend as JSON with the help of GeoPandas, an established library for geodata processing. The data for the input is sent to the Python core in the csv format as a string with additional relevant meta information (decimal separators, geometry columns, ...). While the Python script, which is also located in the backend, is executed with the spawn command, the geopanda process is returned via stdout. 
+
 \subsection{Frontend}
+
 As already mentioned, there's no logic in the frontend. The frontend is broken down into individual components using Svelte3. Each component is isolated and, with a few exceptions, has no informations about its parent- or sibling components. Merely can they query their children's status using listeners.\\[1ex]
 The root component is called \textit{App.svelte}. This contains all components of the second layer (\textit{HeaderView}, \textit{AnalyseView}, \textit{MapView}, \textit{PopupContainer}, \textit{TableView}). It thus defines the rough layout of the web application. The components of the second layer contain even more child components themselves. In general, care has been taken to avoid low cohesion. Each component serves exactly one task and no more.
 For communication between child and parent components, Svelte's \textit{Event/Listener}-system was used. The leaf components receive userinput, which can be a button click or the filling in of a form. Though not every userinput leads to a server communication. But if it does, the sending component calls an event called "\textit{dataChange}". This event then is passed from component to component until it reaches the root component \textit{App.svelte}. This one fetches an updated version of the data from the server and distributes it to the components.\\[1ex]
@@ -169,6 +171,9 @@ Another used and important framework was \textbf{TailwindCSS}. TailwindCSS reloc
 
 \subsection{Rest API}
 
+For the communication between server and client we implemented a RestAPI using \textbf{expressJs}. As already mentioned we are using a session token to identify each client. Because this token needs to be sent with each request, all routes are implemented as post request.\\[1ex]
+According to the business datamodel the routes were subdivided into the categories \glqq import\grqq, \glqq process\grqq, \glqq data\grqq, \glqq analysis\grqq and \glqq user\grqq. Each route provides at least the standard crud functionalities create, read, update and delete. A special case was the category "preview", which does not access the data keeping in the backend. "Preview" simply returns a preview of what a file would look like, after it got imported.\\[1ex]
+During implementation of the routes, we paid attention to clearly specify the interface and correctly handle possible errors. This was done to avoid a crash of the server at any time.
 
 \section{Testing}
 For testing, we used the Jest Framework for the backend and achieved a coverage of XX \%. For Frontend Testing we made use of Vitest and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
@@ -177,6 +182,11 @@ For testing, we used the Jest Framework for the backend and achieved a coverage 
 
 
 \section{Reflexion and outlook}
+
+To further extend the application area of the application, it would be necessary to include more processes. Examples could include mroe complex filters or even buffers.\\[1ex]
+Further on it could be userfull for the user, if data would be stored consistently on our server. For this purpose it would be necessary to implement a database as well as a authentification system such as \textbf{OAuth 2.0}.\\[1ex]
+A visual improvement could be the implementation of additional map functions. Possibilities would be, for example, the coloring of geodata dependent on a attribute of them. Or the customization of symbols and sizes as well.\\[1ex]
+Nonetheless all goals of the MVP have been achieved.
 
 
 %%% Previous TechReps
