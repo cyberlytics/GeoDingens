@@ -1,5 +1,5 @@
 <div id="analyses" class="bg-background-dark" >
-    <button></button>
+    <button id="densityButton" class="material-symbols-outlined rounded-full">density_medium</button>
     {#each $analyses as analyse}
         <AnalyseButton on:dataImport={() => { dispatch('dataChange') }}
                 analyseButtonId= {analyse.id}
@@ -7,7 +7,7 @@
                 buttonColor = {getRandomColor()}
         />
     {/each}
-
+    <button id="addAnalyse" class="material-symbols-outlined rounded-full" on:click={importData}>add</button>
 </div>
 
 <style>
@@ -18,11 +18,25 @@
         border-style: solid;
         border-radius: 7px;
     }
+     #densityButton{
+         width: 40px;
+         height: 40px;
+         float: left;
+         margin: 10%;
 
+     }
+    #addAnalyse{
+        width: 40px;
+        height: 40px;
+        vertical-align: bottom;
+        float: left;
+        margin: 10%;
+        ;
+    }
 </style>
 
 <script lang="ts">
-    import {analyses, currentAnalysisId} from "../stores";
+    import {analyses, currentAnalysisId, popupView} from "../stores";
     import AnalyseButton from "./AnalyseButton.svelte";
     import {GeoJsonObject} from "geojson";
     import {createEventDispatcher} from "svelte";
@@ -63,6 +77,10 @@
             console.log("Could not reach server.")
         });
     }
+    //open import dialog via analyse bar
+    const importData = () => {
+        popupView.set('importPopup')
+    };
 
 
 

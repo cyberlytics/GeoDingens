@@ -18,15 +18,39 @@
 </style>
 
 <script lang="ts">
-    import { popupView } from "../stores";
+    import { popupView, currentAnalysisId, analyses } from "../stores";
     import NotificationStripe from "./NotificationStripe.svelte";
+    import {GeoJsonObject} from "geojson";
     export let title : string = "Geodingens";
-    let popupopen : boolean = false;
+    export let data :GeoJsonObject;
+    const shpwrite = require('@mapbox/shp-write');
     const importData = () => {
         popupView.set('importPopup')
     };
 
     const exportData = () => {
+        let exportname : string;
+        for (let i = 0; i < $analyses.length; i++) {
+            if ($analyses[i].id === $currentAnalysisId) {
+                exportname =  $analyses[i].name;
+            }
+        }
+        const json = JSON.stringify(data);
+        console.log(json)
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(json);
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", exportname+".geojson");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        const shapefileBuffer = shpwrite.zip(data);
+        const filename = exportname+".zip";
+        const blob = new Blob([shapefileBuffer], { type: 'application/zip' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
     };
 
 </script>
