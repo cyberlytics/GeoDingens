@@ -1,7 +1,7 @@
 <div id="datatable" class="bg-background-dark">
-    <table id="table1">
+    <table id="table1" bind:this={tableElement}>
         <thead>
-        <tr id="firstrow">
+        <tr class="firstrow">
             <th>Spalte 1</th>
             <th>Spalte 2</th>
             <th>Spalte 3</th>
@@ -18,7 +18,7 @@
 </div>
 
 <style lang="postcss">
-    #firstrow{
+    .firstrow{
         background: rgba(77, 79, 8, 1);
     }
     th{
@@ -42,7 +42,14 @@
 </style>
 
 <script lang="ts">
-    export let data;
+    import { GeoJsonObject } from 'geojson';
+
+    // get dom element for the table
+    let tableElement: HTMLTableElement;
+
+    export let data :GeoJsonObject;
+    console.log("test table view")
+    console.log(data)
     $: {
         // return if data is undefined
         if (data != undefined) {
@@ -50,58 +57,63 @@
             // extract features object from data
             let features = data.features;
 
-            // get dom element for the table
-            let table: HTMLTableElement = <HTMLTableElement> document.getElementById("table1");
-
             // delete current data from table
-            if (table.rows != undefined) {
-                for (let i=0; i<table.rows.length; i++) {
-                    table.rows[i].remove();
-                }
+            const thead_old = tableElement.querySelector('thead');
+            if (thead_old) {
+                thead_old.remove();
+            }
+            const tbody_old = tableElement.querySelector('tbody');
+            if (tbody_old) {
+                tbody_old.remove();
             }
 
             // create theader with column names
-            let theader = table.createTHead();
-            let row_tr_head = theader.insertRow(0);
-            row_tr_head.id = 'firstrow';
+            const theader = tableElement.createTHead();
+            const row_tr_head = theader.insertRow(0);
+            // styling
+            row_tr_head.setAttribute("style", "z-index:9999"); //position: fixed;
             // iterate over keys in property object in feature
             for (let key in features[0].properties) {
                 // create new th tag with key from properties
-                let th = document.createElement('th');
+                const th = document.createElement('th');
+                th.setAttribute("style", "background: rgba(77, 79, 8, 1);border: 1px rgba(190, 190, 190, 1); border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll;");
                 th.innerHTML = key;
                 row_tr_head.appendChild(th);
             }
             let th = document.createElement('th');
+            th.setAttribute("style", "border-color: rgba(77, 79, 8, 1); border-width: 1px; border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll;");
             th.innerHTML = 'geometry';
             row_tr_head.appendChild(th);
-
+            // append elements to DOM
+            theader.appendChild(row_tr_head);
+            tableElement.appendChild(theader);
             // create tbody with rows containing the data from features
-            let tbody = table.createTBody();
+            let tbody = tableElement.createTBody();
             // increment for the rows in first loop
             let iterator_row = 0;
             // iterate over features to add the data to a row in the table
             for (let feature of features) {
-                //console.log("111")
                 let properties = feature.properties;
-                // increment for the cells within a row
-                let iterator_cell = 0;
                 // create new cell with incrementing iterator
-                let row = tbody.insertRow(iterator_row);
+                let row_tr_body = tbody.insertRow(iterator_row);
                 // iterate over cells in a row
                 for (let key in properties) {
-                    //console.log("222")
-                    let cell = row.insertCell(iterator_cell);
-                    cell.innerHTML = properties[key];
-                    // increase increment for cells
-                    iterator_cell = iterator_cell + 1;
+                    let td = document.createElement('td');
+                    td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll;");
+                    td.innerHTML = properties[key];
+                    row_tr_body.appendChild(td);
                 }
                 // fill data for geometry column
                 let geometry_list = feature.geometry.coordinates;
                 let geometry = feature.geometry.type.toString() + '(' + geometry_list[0].toString() + ',' + geometry_list[1].toString() + ')';
-                let cell = row.insertCell(iterator_cell);
-                cell.innerHTML = geometry;
+                let td = document.createElement('td');
+                td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll;");
+                td.innerHTML = geometry;
+                row_tr_body.appendChild(td);
                 // increase increment for rows
                 iterator_row = iterator_row + 1;
+                tbody.appendChild(row_tr_body);
+                tableElement.appendChild(tbody);
             }
         }
     }

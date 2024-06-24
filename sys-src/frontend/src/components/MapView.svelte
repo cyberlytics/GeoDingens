@@ -48,6 +48,7 @@
         //update MapView with data
     const updateMapView = () => {
         if(data != null && map != null){
+<<<<<<< Updated upstream
             map.eachLayer(function(layer){
                 if (layer !== masc){
                     map.removeLayer(layer);
@@ -66,12 +67,18 @@
 
             }).addTo(map);
             console.log("Map is updated")
+=======
+            //console.log("Karte wird geupdatet")
+            //console.log(data)
+            L.geoJSON(data).addTo(map);
+            //console.log("Map is updated")
+>>>>>>> Stashed changes
         }
     }
     //update MapView, when data change
     $:{
         data;
-        console.log("Test")
+        //console.log("Test")
         updateMapView()
     }
 

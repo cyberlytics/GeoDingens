@@ -125,7 +125,7 @@ describe('Test ExpressJS Routes', () => {
     });
 
 
-    /*describe('importCSV.py', () => {
+    describe('importCSV.py', () => {
         describe('/Import/csv', () => {
             // 1. first file test
             const file_1 = __dirname + "/csv_test_files/sep_coma_dec_point.CSV";
@@ -155,18 +155,18 @@ describe('Test ExpressJS Routes', () => {
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(200);
-                //expect(response.text).toBe(200);
-                /*
-               expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
-               expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
-               expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
 
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"index","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
-               */
-            /*});
+                expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
+                expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
+                expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
+
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"Betreiber","type":"string"});
+                /*
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
+                */
+            });
 
             // 1.2. incorrect inputs
             test('sep_coma_dec_point decimal and/or separator incorrect', async () => {
@@ -219,18 +219,18 @@ describe('Test ExpressJS Routes', () => {
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(200);
-                //expect(response.status).toBe(200);
-                /*
-               expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
-               expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
-               expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
 
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"index","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
-               */
-            /*});
+                expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
+                expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
+                expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
+
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"Betreiber","type":"string"});
+                /*
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
+                */
+            });
             // 2.2. incorrect inputs
             test('sep_semicolon_dec_coma separator and decimal have same value', async () => {
                 // get session token
@@ -280,18 +280,18 @@ describe('Test ExpressJS Routes', () => {
                         'dataheader' : 'true'});
 
                 expect(response.status).toBe(200);
-                //expect(response.status).toBe(200);
-                /*
-               expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
-               expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
-               expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
 
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"index","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
-               expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
-               */
-            /*});
+                expect(JSON.parse(response.text).hasOwnProperty('schema')).toBe(true);
+                expect(JSON.parse(response.text).schema.hasOwnProperty('fields')).toBe(true);
+                expect(JSON.parse(response.text).hasOwnProperty('data')).toBe(true);
+
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"Betreiber","type":"string"});
+                /*
+                 expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"id","type":"integer"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"name","type":"string"});
+                expect(JSON.parse(response.text).schema.fields).toContainEqual({"name":"val","type":"integer"});
+                */
+            });
             // 3.2. incorrect inputs
             test('sep_semicolon_dec_point incorrect separator', async () => {
                 // get session token
@@ -345,6 +345,6 @@ describe('Test ExpressJS Routes', () => {
                 expect(response.text).toContain(expected_result);
             });
         });
-    });*/
+    });
 });
 
