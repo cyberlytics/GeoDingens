@@ -76,12 +76,12 @@
             for (let key in features[0].properties) {
                 // create new th tag with key from properties
                 const th = document.createElement('th');
-                th.setAttribute("style", "background: rgba(77, 79, 8, 1);border: 1px rgba(190, 190, 190, 1); border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll;");
+                th.setAttribute("style", "background: rgba(77, 79, 8, 1);border: 1px rgba(190, 190, 190, 1); border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
                 th.innerHTML = key;
                 row_tr_head.appendChild(th);
             }
             let th = document.createElement('th');
-            th.setAttribute("style", "border-color: rgba(77, 79, 8, 1); border-width: 1px; border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll;");
+            th.setAttribute("style", "border-color: rgba(77, 79, 8, 1); border-width: 1px; border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
             th.innerHTML = 'geometry';
             row_tr_head.appendChild(th);
             // append elements to DOM
@@ -99,7 +99,7 @@
                 // iterate over cells in a row
                 for (let key in properties) {
                     let td = document.createElement('td');
-                    td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll;");
+                    td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
                     td.innerHTML = properties[key];
                     row_tr_body.appendChild(td);
                 }
@@ -107,7 +107,7 @@
                 let geometry_list = feature.geometry.coordinates;
                 let geometry = feature.geometry.type.toString() + '(' + geometry_list[0].toString() + ',' + geometry_list[1].toString() + ')';
                 let td = document.createElement('td');
-                td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll;");
+                td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
                 td.innerHTML = geometry;
                 row_tr_body.appendChild(td);
                 // increase increment for rows

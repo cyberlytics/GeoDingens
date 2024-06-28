@@ -261,6 +261,7 @@ app.post('/data/:analysisId/processed/', jsonParser, async (req: Request, res: R
                         geodata = result;
                     }).catch((error: string): void => {
                         res.status(500).send("Could not apply filter to data: " + error);
+                        return;
                     });
                     break;
             }
