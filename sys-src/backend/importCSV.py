@@ -7,7 +7,8 @@ import string
 
 
 def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
-    
+
+
     # split csv_string into rows by newline
     csv_string_rows = csv_string.split('\n')
     
@@ -62,7 +63,7 @@ def importCSV(csv_string, x_column, y_column, decimal, separator, dataheader):
     
     if len(df.columns.tolist()) > 100:
         return "Exception! CSV file too big! Get rid of unnecessary columns!"
-    
+
     if x_column not in df.columns.tolist() or y_column not in df.columns.tolist():
         return "Exception! The value '" + separator + "' for separator seems to be incorrect!"
     
