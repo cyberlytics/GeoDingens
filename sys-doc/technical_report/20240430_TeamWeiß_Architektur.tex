@@ -105,7 +105,7 @@
 
 \begin{abstract}
 % Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
-Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte frontend communicates with the Node.js backend via the RestAPI routes with Express.js. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python core for processing the imported data or the processing process specified by the user (e.g. sorting, buffering, etc.). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
+Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte frontend communicates with the Node.js backend via the RestAPI routes with Express.js. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python core for processing the imported data or the processing process specified by the user (e.g. sorting). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
 \end{abstract}
 
 % A list of IEEE Computer Society appoved keywords can be obtained at
@@ -115,17 +115,19 @@ Geodingens helps users to display and process geodata in form of CSV files with 
 \end{IEEEkeywords}
 
 \section{Problem definition and obectives}
-The main goal was to display CSV files with geometry columns correctly georeferenced in a background map and to be able to perform at least one additional processing step. This corresponds to our Minimal Viable Product (MVP). The main problems can be broken down as follows.
+The main goal was to display the data if imported CSV files with geometry columns correctly georeferenced in a background map and to be able to perform at least one additional processing step (more on that later) as well as exporting the data. This corresponds to our Minimal Viable Product (MVP). The main problems can be broken down as follows.
 
 \subsection{Import}
-Users should be able to upload their own data. It is important that invalid imports are recognized and at the same time valid data is processed. Although our program is limited to \textbf{CSV} (comma separated values). It is not always guaranteed that the data is separated by commas. The import must then be converted into a format suitable for Leaflet (\textbf{GeoJSON}).
+Users should be able to upload their own data. It is important that invalid imports are recognized and handled accordingly. At the same time valid imports should be processed without exception. Although our program is limited to \textbf{CSV} (comma separated values). It is not always guaranteed that the data is separated by commas. The import must then be converted into a format suitable for Leaflet (\textbf{GeoJSON}).
 
 \subsection{Georeferencing}
-When visualizing geodata, it is essential to deal with coordinate systems and the coordinate reference system (CRS). The coordinate reference system is necessary for linking the coordinates with the location in the real world. In CSV files, the coordinates are usually divided into X and Y columns, which are to be converted to a geometry format. Geodingens relieves the user of the above-mentioned steps and enables simple conversion of the tabular information into a map. The correct selection of the X and Y columns by the user is relevant for the creation of the geometry.
+When visualizing geodata, it is essential to deal with coordinate systems and the coordinate reference system (CRS). The coordinate reference system is necessary for linking the coordinates with the location in the real world. In CSV files, the coordinates are usually divided into X and Y columns, which need to be converted to a geometry format. Geodingens relieves the user of the above-mentioned steps and enables simple conversion of the tabular information into a map. Our application is designed for the CRS EPSG:4326, which is the most common global CRS. Therefore only latitude and longitude coordinates can be displayed correctly on the map. The correct selection of the X and Y (or lat and lon) columns by the user is relevant for the correct creation of the geometry.
 
-\subsection{Processing options}
-It should not only be possible to view the data, but also to manipulate it. This is done with the help of processing methods. A process in our case is a single unit of work, that is created by the user and then applied on to the current data. Among these, our program provides the option of sorting (a column), selecting certain rows according to expressions and spatial processing by buffering. The processes change either the display in the map or in the table view, or possibly both. The display must be updated in each case so that the elements in the map match those in the table.  
-Each processing step is saved in a kind of process chain, as is each intermediate result. This enables the user to call up a past intermediate status without having to re-import and possibly repeat processing steps.
+\subsection{Processing methods}
+It should not only be possible to view the data, but also to manipulate it. This is done with the implementation of processing methods. A process in our case is a single unit of work, that is created by the user and then applied on to the current data. Our program provides the option of sorting the table view by a column. It is noteworthy to point out, that every use of the sorting method counts as a single processing step. The user has the option of applying multiple processing steps in a row, or to be more specific, sorting the table by differnt columns. The whole so called processing chain is saved as well as the intermediate results. This enables the user to call up a past intermediate status without having to re-import and possibly repeat processing steps.
+
+\subsection{Export}
+After executing one or more processing steps, naturally the data itself changes. In order to grant the user the option of getting a hold of the changed data, the export functionality was implemented. The available formats are Shape and GeoJSON. Both are geo exchange formats, which means that the georeference is contained in the file. They can be easily imported in a Geo Information System (GIS).
 
 \section{Technical architecture}
 The web application was divided into the modules \textit{frontend} and \textit{backend} and thus implemented as a client-server architecture. Due to its strong typification we decided to use \textbf{Typescript} instead of Javascript. To implement our frontend components we used \textbf{Svelte3} in combination with \textbf{TailwindCSS} and \textbf{PostCSS} as post-processor.\\[1ex]
@@ -179,6 +181,7 @@ To further extend the area of the application, it would be necessary to include 
 Furthermore it could be useful for the user, if data would be stored consistently on our server. For this purpose it would be necessary to implement a database as well as a authentification system such as \textbf{OAuth 2.0}.\\[1ex]
 The web application could be improved visually by the implementation of additional map functions. Possibilities would be for example the coloring of geodata depending based on attribute values or the customization of map icons and sizes as well.\\[1ex]
 Nonetheless all goals of the MVP have been achieved.
+% The processes change either the display in the map or in the table view, or possibly both. The display must be updated in each case so that the elements in the map match those in the table.  
 
 
 %%% Previous TechReps
