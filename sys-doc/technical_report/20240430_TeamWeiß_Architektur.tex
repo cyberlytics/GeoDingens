@@ -13,7 +13,7 @@
 \cstechrepAuthorListBib{Viktor Hense, Johannes Lindner, Lukas Mrosek and Christoph P. Neumann}
 
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{Geodingens: A WYSIWYG-Application for Intuitive and User-friendly Work with Geopandas}
+\cstechrepTitleTex{Geodingens: An Application for Intuitive and User-friendly Work with Geopandas}
  % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
 \cstechrepTitleBib{{\cstechrepTitleTex}}
 
@@ -105,7 +105,7 @@
 
 \begin{abstract}
 % Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
-Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte frontend communicates with the Node.js backend via the RestAPI routes with Express.js. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python core for processing the imported data or the processing process specified by the user (e.g. sorting). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
+Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte \cite{svelte} frontend communicates with the Node.js \cite{node} backend via the RestAPI routes with Express.js \cite{express}. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python \cite{python} core for processing the imported data or the processing process specified by the user (e.g. sorting). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
 \end{abstract}
 
 % A list of IEEE Computer Society appoved keywords can be obtained at
@@ -130,7 +130,7 @@ It should not only be possible to view the data, but also to manipulate it. This
 After executing one or more processing steps, naturally the data itself changes. In order to grant the user the option of getting a hold of the changed data, the export functionality was implemented. The available formats are Shape and GeoJSON. Both are geo exchange formats, which means that the georeference is contained in the file. They can be easily imported in a Geo Information System (GIS).
 
 \section{Technical architecture}
-The web application was divided into the modules \textit{frontend} and \textit{backend} and thus implemented as a client-server architecture. Due to its strong typification we decided to use \textbf{Typescript} instead of Javascript. To implement our frontend components we used \textbf{Svelte3} in combination with \textbf{TailwindCSS} and \textbf{PostCSS} as post-processor.\\[1ex]
+The web application was divided into the modules \textit{frontend} and \textit{backend} and thus implemented as a client-server architecture. Due to its strong typification we decided to use \textbf{Typescript} \cite{typescript} instead of Javascript. To implement our frontend components we used \textbf{Svelte3} in combination with \textbf{TailwindCSS} and \textbf{PostCSS} as post-processor.\\[1ex]
 There is no logic to be found in the frontend, this is realised entirely in the backend. The only purpose of the frontend is to handle user input and visualise the data as it comes from the server. For this use case the server provides a \textbf{RestAPI}. This was implemented using \textbf{Express.js}. Furthermore \textbf{Node.js} was used as the runtime environment. A \textbf{Python} core was implemented to realise necessary (\textbf{Geo}-)\textbf{Pandas} functionality.
 
 \subsection{Backend}
@@ -160,7 +160,7 @@ The root component is called \textit{App.svelte}. This contains all components o
 For communication between child and parent components, Svelte's \textit{Event/Listener}-system was used. The leaf components receive userinput, which can be a button click or the interaction with a form. Though not every userinput leads to a server communication. But if it does, the sending component calls an event called "\textit{dataChange}". This event is then passed from component to component until it reaches the root component \textit{App.svelte}, whitch fetches an updated version of the data from the server and distributes it to the components.\\[1ex]
 For server communication the \textbf{FetchAPI} is used asynchronously to avoid freezes. If the application cannot reach the server, or a status code other than 2XX is returned, the user gets notified using a notification popup.\\[1ex]
 This popup uses \textit{Svelte-Stores} for a inter-component communication instead of event/listener. A svelte-store can be accessed by any component and is either readable or writeable among other options. Through svelte's reactivity each component recognizes, when the value of a store changes. Svelte then takes care of rerendering affected components. Another important use case of svelte-stores are our \textit{session tokens}. At startup the application fetches a new session token from the server and stores it in a svelte store. Normaly the token shouldn't change during the lifetime of the application, but it is used in every CRUD operation to identify the client. This ensures that the server sends the correct data associated with the client.\\[1ex]
-Other built-in features, that spoke in favour of using Svelte were its integrated rendering logic as well as the easy-to-use transitions. The latter makes the application more visually appealing. Both were used extensively in Geodingens.\\[1ex]
+Other built-in features, that spoke in favour of using Svelte were its integrated rendering logic as well as the easy-to-use transitions. The latter makes the application more visually appealing. Both were used extensively in Geodingens.\cite{svelte} \\[1ex]
 Another used and important framework was \textbf{TailwindCSS}. TailwindCSS relocates bulky CSS code into the '\textit{class}' tags of each HTML element. Therefore the styling takes places directly at the affected elements, improving readability and speeding up development. In addition TailwindCSS offers a simple approach to implementing responsive design through so-called \textit{utilities}. We were also able to achieve a consistent color scheme using Tailwind's capability to create custom templates.
 
 \subsection{Rest API}
@@ -170,13 +170,13 @@ According to the business datamodel the routes were subdivided into the categori
 During implementation of the routes, we paid attention to clearly specify the interface and correctly handle possible errors. This was done to avoid a crash of the server at any time.
 
 \section{Testing}
-For testing we used the \textbf{Jest} framework for the backend and achieved a coverage of XX \%. For frontend testing we made use of \textbf{Vitest} and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
+For testing we used the \textbf{Jest}\cite{jest} framework for the backend and achieved a coverage of XX \%. For frontend testing we made use of \textbf{Vitest}\cite{vitest} and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
 
 \section{Result}
 Based on the user stories from our concept paper, the Geodingens web application has the following functions:
 \begin{itemize}
 	\item A dialog will be shown by a click on the import button, which you can find in the header of the application. There you can select a csv file from the explorer of your computer. In addition, certain input parameters must be defined by the user to ensure that the file is read in correctly (geometry columns, decimal separator, column separator). After clicking on \textit{Speichern} the Data will be stored in our Node.js-backend. Event handling ensures that the map updates its point data based on the imported file. Openstreetmap is used here as the background map. The table view, where you can find in the lower part of the application, is also updated and show the data of the csv-file as a clear Html table.  
-	\item In addition an analysis is created as an icon in the left sidebar, which is styled with a random colour and has a reference to the imported data. When you import a new csv file, the old data will be deleted from the frontend and the new data will be shown in the map and in the table. In the analyses sidebar two icons for each analyse are displayed. Clicking on the first analyse icon the data imported first is displayed again. So you have the posibility to switch between your different imported geodata during the runtime.
+	\item In addition an analysis is created as an icon in the left sidebar, which is styled with a random colour and has a reference to the imported data. When you import a new csv file, the old data will be deleted from the frontend and the new data will be shown in the map and in the table. In the analyses sidebar two icons for each analysis are displayed. Clicking on the first analysis icon the data imported first is displayed again. So you have the posibility to switch between your different imported geodata during the runtime.
 	\item Process?
 	\item Finally, Geodingens offers the user the option to export the imported and processed data by clicking the export button in the header. This downloads the data currently displayed in the map or table as Shape and GeoJSON files. These are two standard formats for saving geodata which are also often used in the professional geodata world.  
 \end{itemize}
@@ -193,24 +193,7 @@ Nonetheless WGS84 is the most common among non professional users and all goals 
 
 
 %%% Previous TechReps
-\nocite{ModA-TR-2023SS-WAE-TeamWeiss-Neunerln}
 \nocite{ModA-TR-2023SS-BDCC-TeamRot-CompVisPipeline}
-\nocite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense}
-\nocite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}
-\nocite{ModA-TR-2023SS-BCN-TeamCyan-Stockbird}
-\nocite{ModA-TR-2023SS-BCN-TeamBlau-FancyChess}
-\nocite{ModA-TR-2023WS-SWT-TeamRot-SGDb}
-\nocite{ModA-TR-2023WS-SWT-TeamGruen-OPCUANetzwerk}
-\nocite{ModA-TR-2022SS-WAE-TeamWeiss-WoIstMeinGeld}
-\nocite{ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash}
-\nocite{ModA-TR-2022SS-BDCC-TeamRot-Reddiment}
-\nocite{ModA-TR-2022SS-BDCC-TeamGruen-ExplosionGuy}
-\nocite{ModA-TR-2022SS-BDCC-TeamCyan-OTHWiki}
-\nocite{ModA-TR-2022WS-SWT-TeamGruen-Graphvio}
-\nocite{ModA-TR-2021SS-WAE-TeamWeiss-CovidDashboard}
-\nocite{ModA-TR-2021SS-WAE-TeamRot-FireForceDefense}
-\nocite{ModA-TR-2021SS-WAE-TeamGruen-MedPlanner}
-
 % ======== References =========
 \sloppy
 \printbibliography[notcategory=selfref]
