@@ -173,7 +173,14 @@ During implementation of the routes, we paid attention to clearly specify the in
 For testing we used the \textbf{Jest} framework for the backend and achieved a coverage of XX \%. For frontend testing we made use of \textbf{Vitest} and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
 
 \section{Result}
-
+Based on the user stories from our concept paper, the Geodingens web application has the following functions:
+\begin{itemize}
+	\item A dialog will be shown by a click on the import button, which you can find in the header of the application. There you can select a csv file from the explorer of your computer. In addition, certain input parameters must be defined by the user to ensure that the file is read in correctly (geometry columns, decimal separator, column separator). After clicking on \textit{Speichern} the Data will be stored in our Node.js-backend. Event handling ensures that the map updates its point data based on the imported file. Openstreetmap is used here as the background map. The table view, where you can find in the lower part of the application, is also updated and show the data of the csv-file as a clear Html table.  
+	\item In addition an analysis is created as an icon in the left sidebar, which is styled with a random colour and has a reference to the imported data. When you import a new csv file, the old data will be deleted from the frontend and the new data will be shown in the map and in the table. In the analyses sidebar two icons for each analyse are displayed. Clicking on the first analyse icon the data imported first is displayed again. So you have the posibility to switch between your different imported geodata during the runtime.
+	\item Process?
+	\item Finally, Geodingens offers the user the option to export the imported and processed data by clicking the export button in the header. This downloads the data currently displayed in the map or table as Shape and GeoJSON files. These are two standard formats for saving geodata which are also often used in the professional geodata world.  
+\end{itemize}
+To summarize we implemented all user stories relevant for our minimum viable product. In addition, we were also able to implement some other user stories that we didn`t define as must-haves.
 
 \section{Reflexion and outlook}
 
