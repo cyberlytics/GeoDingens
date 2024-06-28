@@ -169,6 +169,9 @@ For the communication between server and client we implemented a RestAPI using \
 According to the business datamodel the routes were subdivided into the categories \glqq import\grqq, \glqq process\grqq, \glqq data\grqq, \glqq analysis\grqq\ and \glqq user\grqq. Each route provides at least the standard CRUD functionalities create, read, update and delete. A special case was the category "preview", which does not access the data keeping in the backend. \glqq Preview\grqq\  simply returns a preview of what a file would look like, after it got imported.\\[1ex]
 During implementation of the routes, we paid attention to clearly specify the interface and correctly handle possible errors. This was done to avoid a crash of the server at any time.
 
+\section{IDE}
+For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS and HTML, it has a code-refactoring-tool, it provides the possibility of editing live, a debugger is integrated as well as autofill of the code and has a Git-integration. The installation of packages was handled with \textbf{NPM} with the Command Line Interface (\textbf{CLI}) component.
+
 \section{Testing}
 For testing we used the \textbf{Jest}\cite{jest} framework for the backend and achieved a coverage of XX \%. For frontend testing we made use of \textbf{Vitest}\cite{vitest} and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
 
