@@ -1,15 +1,21 @@
 <script lang="ts">
-    import {INotification, notification, currentAnalysisId} from "../stores";
+    import {INotification, notification, currentAnalysisId, popupView} from "../stores";
     import {NotificationType} from "../NotificationType";
+    import {createEventDispatcher} from "svelte";
+
+    const dispatch = createEventDispatcher();
     export let analyseButtonId : string
     export let analyseName : string;
     export let buttonColor : string;
 
     const openAnalyse =  (analyseButtonId : string) => {
+        console.log(analyseButtonId)
         let dataButtonId: string;
         //change current analyseId
         currentAnalysisId.set(analyseButtonId)
+        dispatch('dataImport');
         //get dataId of current analyse
+        /*
         let url : string = 'http://localhost:3000/analyse/id'
         fetch(url, {
             method: 'POST',
@@ -55,8 +61,9 @@
             );
         });
 
-    };
+         */
 
+    };
 </script>
 <!--on:click={openAnalyse(analyseButtonId)} !-->
     <button
@@ -65,13 +72,13 @@
             title={analyseName}
             style="background: {buttonColor} "
             class="material-symbols-outlined analyseButton rounded-full"
-    >density_small</button>
+    >map</button>
 
 
 <style>
     .analyseButton{
-        width: 76%;
-        height: 8%;
+        width: 40px;
+        height: 40px;
         float: left;
         margin: 10%;
     }

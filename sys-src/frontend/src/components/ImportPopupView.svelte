@@ -22,7 +22,7 @@
         if (decimal !== "" && separator != "") {
 
             let reader = new FileReader();
-            reader.readAsText(files[0], "UTF-8");
+            reader.readAsText(files[0], "ISO-8859-1"); //UTF-8 //ISO-8859-1
             reader.onload = function (evt) {
 
                 fetch('http://localhost:3000/preview/csv', {
@@ -67,7 +67,7 @@
     const executeImport = () => {
         if (decimal !== "" && separator != "" && xColumn != "" && yColumn != "" && header != "" && files && files[0]) {
             let reader = new FileReader();
-            reader.readAsText(files[0], "UTF-8");
+            reader.readAsText(files[0], "ISO-8859-1"); //UTF-8 //ISO-8859-1
             reader.onload = function (evt) {
 
                 // send csv content to server and receive the id of the newly created analysis
@@ -88,6 +88,8 @@
                     })
                 }).then(res => {
                     // check result
+                    console.log(res)
+                    console.log("Testimport")
                     if (res.ok) {
                         res.json().then((result) => {
                             if (!result || result === "") {
@@ -95,9 +97,8 @@
                                 return;
                             } else {
                                 notification.set(new INotification(NotificationType.SUCCESS, "Analyse \'" + files[0].name + "\' wurde erfolgreich erstellt."));
-                                currentAnalysisId.set(result);
-
                                 // close popup
+                                $currentAnalysisId = result;
                                 popupView.set("processView");
 
                                 // notify user and other components of data change
@@ -120,7 +121,9 @@
                     );
                 });
             }
+            console.log($currentAnalysisId)
         }
+        console.log($currentAnalysisId)
     };
 </script>
 
@@ -222,7 +225,7 @@
     </div>
     <div class="flex flex-row justify-end gap-3 z-20">
         {#if previewData && previewData['data'] && previewData['schema'] && yColumn && xColumn && yColumn !== xColumn}
-            <button class="bg-green border-success-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { executeImport(); }}>Speichern</button>
+            <button class="bg-green border-success-dark rounded-md p-1 px-3 hover:bg-green-dark" on:click={() => { executeImport(); console.log("Test")}}>Speichern</button>
         {:else}
             <button class="bg-background-light border-success-dark rounded-md p-1 px-3">Speichern</button>
         {/if}

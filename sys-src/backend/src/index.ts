@@ -11,6 +11,7 @@ import {SortProcess} from "./model/datamodel/SortProcess";
 import {ProcessService} from "./model/service/ProcessService";
 import {IProcess} from "./model/datamodel/IProcess";
 import {Process} from "./model/datamodel/Process";
+import {ProcessRepository} from "./model/repository/ProcessRepository";
 const bodyParser = require("body-parser")
 
 // initialize express
@@ -106,7 +107,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
             req.body.dataheader ? "1" : "0"]);
 
         // receive results from python process
-        pythonProcess.stdout.on('data', (data: any) => {
+        pythonProcess.stdout.once('data', (data: any) => {
             //res.status(200).send(data.toString());
             // send exception, that was found in the python code
             if (data.toString().slice(0, 10) == "Exception!") {
@@ -121,7 +122,7 @@ app.post('/Import/csv', jsonParser, async (req: Request, res: Response) => {
         });
 
         // error handling
-        pythonProcess.stderr.on('data', (data: Buffer) => {
+        pythonProcess.stderr.once('data', (data: Buffer) => {
             //console.error(`stderr: ${data.toString()}`);
             res.status(500).send(data.toString())
         });
@@ -146,6 +147,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     // check request
     if (req.body === undefined) {
         res.status(500).send("The request is missing a body");
+        return;
     }
     if (req.body.datafile === undefined) {
         res.status(500).send("The request's body is missing the key-pair 'datafile'");
@@ -199,17 +201,20 @@ app.post('/analyse/add', jsonParser, (req: Request, res: Response): void => {
 
 //get list of all analyses
 app.get('/analyse/all', (req: Request, res: Response): void => {
-    res.status(200).send(UserRepository.Instance.getAll())
+    if (AnalyseRepository.Instance === undefined) {
+        new AnalyseRepository();
+    }
+    res.status(200).send(AnalyseRepository.Instance.getAll())
 });
 
 //get analyse-object by id
-app.post('/analyse/[id]', (req: Request, res: Response): void => {
+app.post('/analyse/id', (req: Request, res: Response): void => {
     let id: string = req.body.analyseId;
     res.status(200).send(AnalyseRepository.Instance.getAnalysebyId(id))
 });
 
 //get data
-app.post('/data/[id]', (req: Request, res: Response): void => {
+app.post('/data/id', (req: Request, res: Response): void => {
     let id: string = req.body.dataId;
     res.status(200).send(DataRepository.Instance.getDatabyId(id))
 });
@@ -255,6 +260,7 @@ app.post('/data/:analysisId/processed/', jsonParser, async (req: Request, res: R
                         geodata = result;
                     }).catch((error: string): void => {
                         res.status(500).send("Could not apply filter to data: " + error);
+                        return;
                     });
                     break;
             }
