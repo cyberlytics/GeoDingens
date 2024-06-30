@@ -14,7 +14,7 @@ def convertCsvToJSON (csv, decimal, sep, header):
                         header:     Is there a header line or not (bool)
     returns:            A json of format "data":{...}, "schema":{...}
     """
-    df = pd.read_csv(csv, decimal=decimal, sep=sep, header=0 if header else None)
+    df = pd.read_csv(csv, decimal=decimal, sep=sep, header=0 if header == 'true' else None)
 
     result_json = df.head(5).to_json(orient='table')
     return json.dumps(result_json)

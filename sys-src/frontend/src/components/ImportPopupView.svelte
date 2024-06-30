@@ -34,7 +34,7 @@
                         'datafile': evt.target?.result,
                         'decimal': decimal,
                         'separator': separator,
-                        'dataheader': header
+                        'dataheader': header ? 'true' : 'false'
                     })
                 }).then(res => {
                     // check result

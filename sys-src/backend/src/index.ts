@@ -186,7 +186,7 @@ app.post('/preview/csv', jsonParser, (req: Request, res:Response): void => {
     });
 
     pythonProcess.stderr.once('data', (data: Buffer) => {
-        //console.error(`stderr: ${data.toString()}`);
+        console.error(`stderr: ${data.toString()}`);
         res.status(500).send(data.toString());
         return;
     });

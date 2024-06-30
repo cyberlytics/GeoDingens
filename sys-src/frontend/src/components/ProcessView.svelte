@@ -53,7 +53,7 @@
         <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0"></div>
         <div class="rounded-lg bg-background-light hover:bg-highlight-light border border-stroke flex flex-row items-center justify-start gap-3 z-10 relative">
             <button class="material-symbols-outlined text-green hover:bg-highlight-dark rounded-lg p-1">upload</button>
-            <p>FestpunkteOTH.csv</p>
+            <p>Daten importiert</p>
         </div>
     </div>
     <div class="block h-full flex-1 relative">
@@ -71,7 +71,7 @@
         <div class="h-full absolute overflow-y-scroll top-0 left-0 w-1/2 border-r border-stroke border-dashed z-0"></div>
         <div class="grow rounded-lg bg-background-light hover:bg-highlight-light border border-stroke flex flex-row items-center justify-start gap-3 relative">
             <button class="material-symbols-outlined text-red hover:bg-highlight-dark rounded-lg p-1">download</button>
-            <p>FestpunkteOTH.csv</p>
+            <p>Datenexport</p>
         </div>
         <button class="material-symbols-outlined text-green hover:bg-background-light rounded-lg p-1 mx-3"
                 on:click={ () => { popupView.set("createProcessPopup") }}>add_circle</button>
