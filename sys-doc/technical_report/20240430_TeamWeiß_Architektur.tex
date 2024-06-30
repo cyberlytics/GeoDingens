@@ -30,6 +30,8 @@
 \cstechrepLang{english}  % en-US
 %\cstechrepLang{ngerman} % DE
 
+\usepackage{multicol}
+
 % Special remark on babel/csquotes terminology in regard with US-vs-UK:
 % en-US  = [english]/[american]/[usenglish] (+ [canadian])
 % en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
@@ -73,6 +75,11 @@
 	author = {{Mapshaper.ort}},
 	title = {mapshaper.org},
 	url = {https://mapshaper.org/}
+}
+@online{swagger,
+	author = {{Swagger.io}},
+	title = {swagger.io},
+	url = {https://swagger.io/}
 }
 \end{filecontents}
 
@@ -153,6 +160,13 @@ As we do not have a database connection, the data is stored temporarily in the b
 The standard framework \textbf{Express.js} is used to create the API to enable communication between the frontend and the Node.js backend. The server logic is implemented with routes. In our architecture, we made sure to build the routes according to our model. So there is one main directory per class in the data model. The routes are located centrally in the index.ts typescript file in the root directory of the backend.\\
 In addition to Node.js, we use Python to read the imported data, process it if necessary and send it back to the Node.js backend as JSON with the help of GeoPandas, an established library for geodata processing. The data for the input is sent to the Python core in the csv format as a string together with relevant meta information (decimal separators, geometry columns, ...). While the Python script, which is also located in the backend, is executed with the spawn command, the geopandas result is returned via stdout. 
 
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Architektur.PNG}\par
+	\caption{The overall architecture of geodingens webapplication. }
+	\label{architecture}
+\end{figure}
+
 \subsection{Frontend}
 
 As already mentioned, there's no logic in the frontend. The frontend is broken down into individual components using Svelte3. Each component is isolated and, with a few exceptions, has no informations about its parent- or sibling components. They can merely query their children's status using listeners.\\[1ex]
@@ -168,6 +182,12 @@ Another used and important framework was \textbf{TailwindCSS}. TailwindCSS reloc
 For the communication between server and client we implemented a RestAPI using \textbf{Express.js}. As already mentioned we are using a session token to identify each client. Because this token needs to be sent with each request, all routes are implemented as post request.\\[1ex]
 According to the business datamodel the routes were subdivided into the categories \glqq import\grqq, \glqq process\grqq, \glqq data\grqq, \glqq analysis\grqq\ and \glqq user\grqq. Each route provides at least the standard CRUD functionalities create, read, update and delete. A special case was the category "preview", which does not access the data keeping in the backend. \glqq Preview\grqq\  simply returns a preview of what a file would look like, after it got imported.\\[1ex]
 During implementation of the routes, we paid attention to clearly specify the interface and correctly handle possible errors. This was done to avoid a crash of the server at any time.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.49\textwidth]{RestAPI.PNG}\par
+	\caption{An overview over all of our rest api endpoints generated using swagger\cite{swagger}. }
+	\label{restapi}
+\end{figure}
 
 \section{IDE}
 For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS and HTML, it has a code-refactoring-tool, it provides the possibility of editing live, a debugger is integrated as well as autofill of the code and has a Git-integration. The installation of packages was handled with \textbf{NPM} with the Command Line Interface (\textbf{CLI}) component.
