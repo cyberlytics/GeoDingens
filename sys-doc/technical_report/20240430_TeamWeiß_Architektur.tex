@@ -193,7 +193,15 @@ During implementation of the routes, we paid attention to clearly specify the in
 For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS and HTML, it has a code-refactoring-tool, it provides the possibility of editing live, a debugger is integrated as well as autofill of the code and has a Git-integration. The installation of packages was handled with \textbf{NPM} with the Command Line Interface (\textbf{CLI}) component.
 
 \section{Testing}
-For testing we used the \textbf{Jest}\cite{jest} framework for the backend and achieved a coverage of XX \%. For frontend testing we made use of \textbf{Vitest}\cite{vitest} and had a coverage of YY \%. So the overall test coverage is at ZZ \%.
+In terms of testing, we have only implemented unit tests in the frontend, as well as the backend. For the backend, we used jest\cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 50\% of all codelines of the backend (see \autoref{coverage}).\\[1ex]
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.49\textwidth]{TestingCoverage.PNG}\par
+	\caption{Coverage of our backend. }
+	\label{coverage}
+\end{figure}
+In the frontend we implemented component tests using vitest\cite{vitest}, which is another testing framework specialized on vue.js. Next to vue.js it also works great with other frontend frameworks, especially with svelte, what we've been using. Vitest uses the same syntax as jest, causing a very steep learning curve. Despite that, we didn't reach a high coverage in the frontend.\\[1ex]
+Both, backend and frontend tests were configured to be run using npm.
 
 \section{Result}
 Based on the user stories from our concept paper, the Geodingens web application has the following functions:
