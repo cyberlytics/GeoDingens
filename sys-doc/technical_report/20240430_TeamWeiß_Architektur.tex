@@ -1,0 +1,232 @@
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+
+% Class cs-techrep.cls loads biblatex / biber with predefined options
+\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
+\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
+\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+
+% ======================================================================
+% EDIT THESE:
+
+\cstechrepAuthorListTex{Viktor Hense, Johannes Lindner, Lukas Mrosek, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Viktor Hense, Johannes Lindner, Lukas Mrosek and Christoph P. Neumann}
+
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{Geodingens: An Application for Intuitive and User-friendly Work with Geopandas}
+ % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+\cstechrepDepartment{Department of Electrical Engineering, Media, and Computer Science}
+%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+%\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepSeries{Concept Paper}
+%\cstechrepSeries{Technische Berichte} % DE
+\cstechrepYear{2024}
+\cstechrepMonth{5}
+\cstechrepNumber{CL-\cstechrepYear{}-XX}
+\cstechrepLang{english}  % en-US
+%\cstechrepLang{ngerman} % DE
+
+\usepackage{multicol}
+
+% Special remark on babel/csquotes terminology in regard with US-vs-UK:
+% en-US  = [english]/[american]/[usenglish] (+ [canadian])
+% en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
+% For cs-techrep (like ACM), the recommended english variant is en-US!
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        series = {\cstechrepSeries},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid  = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+% ======================================================================
+% EDIT THIS:
+
+\begin{filecontents}[overwrite]{embedded.bib}
+@online{pandas,
+    author = {{Pandas}},
+    title = {About Pandas},
+    url = {https://pandas.pydata.org/about/}
+}
+@online{geopandas,
+	author = {{Geopandas}},
+	title = {About GeoPandas},
+	url = {https://geopandas.org/en/stable/about.html}}
+}
+@online{geojson,
+	author = {{Geojson.io}},
+	title = {geojson.io},
+	url = {https://geojson.io/#map=2/0/20}
+}
+@online{mapshaper,
+	author = {{Mapshaper.ort}},
+	title = {mapshaper.org},
+	url = {https://mapshaper.org/}
+}
+@online{swagger,
+	author = {{Swagger.io}},
+	title = {swagger.io},
+	url = {https://swagger.io/}
+}
+\end{filecontents}
+
+\usepackage{fontawesome} % i.a., \faWarning{}
+\usepackage{relsize}     % i.a., \textsmaller{...}
+\usepackage{lipsum}      % for blindtext
+
+% ======================================================================
+
+% cf. https://ctan.org/pkg/acronym
+% Usage:
+% singular, within sentence       = \ac{gui}
+% singular, beginning of sentence = \Ac{gui}
+% plural, within sentence         = \acp{gui}
+% plural, beginning of sentence   = \Acp{gui}
+\begin{acronym}
+    \acro{gui}[GUI]{Graphical User Interface}
+    \acro{ide}[IDE]{Integrated Development Environment}
+    \acro{osm}[OSM]{OpenStreetMap}
+\end{acronym}
+
+% https://www.silbentrennung24.de/
+% https://www.hyphenation24.com/
+\hyphenation{block-chain block-chains Ethe-re-um}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+
+\maketitle
+
+\begin{abstract}
+% Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
+Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte \cite{svelte} frontend communicates with the Node.js \cite{node} backend via the RestAPI routes with Express.js \cite{express}. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python \cite{python} core for processing the imported data or the processing process specified by the user (e.g. sorting). The Geopandas library is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
+\end{abstract}
+
+% A list of IEEE Computer Society appoved keywords can be obtained at
+% http://www.computer.org/mc/keywords/keywords.htm
+\begin{IEEEkeywords}
+	Geodata, Svelte, Node.js, Express.js, TailwindCSS, RestAPI, Leaflet, Geopandas
+\end{IEEEkeywords}
+
+\section{Problem definition and obectives}
+The main goal was to display the data if imported CSV files with geometry columns correctly georeferenced in a background map and to be able to perform at least one additional processing step (more on that later) as well as exporting the data. This corresponds to our Minimal Viable Product (MVP). The main problems can be broken down as follows.
+
+\subsection{Import}
+Users should be able to upload their own data. It is important that invalid imports are recognized and handled accordingly. At the same time valid imports should be processed without exception. Although our program is limited to \textbf{CSV} (comma separated values). It is not always guaranteed that the data is separated by commas. The import must then be converted into a format suitable for Leaflet (\textbf{GeoJSON}).
+
+\subsection{Georeferencing}
+When visualizing geodata, it is essential to deal with coordinate systems and the coordinate reference system (\textbf{CRS}). The coordinate reference system is necessary for linking the coordinates with the location in the real world. In CSV files, the coordinates are usually divided into X and Y columns, which need to be converted to a geometry format. Geodingens relieves the user of the above-mentioned steps and enables simple conversion of the tabular information into a map. Our application is designed for the CRS \textbf{EPSG:4326}, which is the most common global CRS. Therefore only latitude and longitude coordinates can be displayed correctly on the map. The correct selection of the X and Y (or lat and lon) columns by the user is relevant for the correct creation of the geometry.
+
+\subsection{Processing methods}
+It should not only be possible to view the data, but also to manipulate it. This is done with the implementation of processing methods. A process in our case is a single unit of work, that is created by the user and then applied on to the current data. Our program provides the option of sorting the table view by a column in descending or ascending order. It is noteworthy to point out, that every use of the sorting method counts as a single processing step. The user has the option of applying multiple processing steps in a row, or to be more specific, sorting the table by different columns. The whole so called processing chain is saved. This enables the user to call up a past intermediate status without having to re-import and possibly repeat processing steps.
+
+\subsection{Export}
+After executing one or more processing steps, naturally the data itself changes. In order to grant the user the option of getting a hold of the changed data, the export functionality was implemented. The available formats are Shape and GeoJSON. Both are geo exchange formats, which means that the georeference is contained in the file. They can be easily imported in a Geo Information System (GIS).
+
+\section{Technical architecture}
+The web application was divided into the modules \textit{frontend} and \textit{backend} and thus implemented as a client-server architecture. Due to its strong typification we decided to use \textbf{Typescript} \cite{typescript} instead of Javascript. To implement our frontend components we used \textbf{Svelte3} in combination with \textbf{TailwindCSS} and \textbf{PostCSS} as post-processor.\\[1ex]
+There is no logic to be found in the frontend, this is realised entirely in the backend. The only purpose of the frontend is to handle user input and visualise the data as it comes from the server. For this use case the server provides a \textbf{RestAPI}. This was implemented using \textbf{Express.js}. Furthermore \textbf{Node.js} was used as the runtime environment. A \textbf{Python} core was implemented to realise necessary (\textbf{Geo}-)\textbf{Pandas} functionality.
+
+\subsection{Backend}
+For the backend architecture we use \textbf{Node.js} as a runtime environment outside of the browser based on the programming language Javascript. As a team, we decided to use the Typescript extension to use fixed data types in the programming environment. Essentially, the Node.js environment is responsible for these three main tasks in the backend:
+\begin{enumerate}
+	\item implement the data modell (User.ts, Analyse.ts, Data.ts, Process.ts, ...)
+	\item data storing and administration by the use of \textbf{Service-} and \textbf{Repositorypattern}
+	\item handling the backend-routing with the express.js framework
+\end{enumerate} 
+The data model can be summarized as follows:
+\begin{itemize}
+	\item when starting the web application, a user object (User.ts) is automatically generated with a unique session token
+	\item each analysis object (Analysis.ts) has exactly one user (the creater), and a name with a unique Id
+	\item each analysis object also has a relation to exactly one data object (Data.ts) to which the analysis refers
+	\item the processes are mapped as a process object (Process.ts) and have a relation to the analysis to which they belong
+	\item the specified processes are realized as subclasses of the Process.ts
+\end{itemize}
+As we do not have a database connection, the data is stored temporarily in the backend. For this case we use the repository pattern. Each class from the data model has a repository class, which can only be created once as an object in the runtime. The repository object contains a list as a private field in which the objects of the corresponding class from the data model are stored. Each repository has corresponding methods for manipulating and querying the list. The repository methods are called via so-called service classes. Similar to the repository classes, all data model classes have a service class, where the application logic is implemented (see example code).
+ 
+The standard framework \textbf{Express.js} is used to create the API to enable communication between the frontend and the Node.js backend. The server logic is implemented with routes. In our architecture, we made sure to build the routes according to our model. So there is one main directory per class in the data model. The routes are located centrally in the index.ts typescript file in the root directory of the backend.\\
+In addition to Node.js, we use Python to read the imported data, process it if necessary and send it back to the Node.js backend as JSON with the help of GeoPandas, an established library for geodata processing. The data for the input is sent to the Python core in the csv format as a string together with relevant meta information (decimal separators, geometry columns, ...). While the Python script, which is also located in the backend, is executed with the spawn command, the geopandas result is returned via stdout. 
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\textwidth]{Architektur.PNG}\par
+	\caption{The overall architecture of geodingens webapplication. }
+	\label{architecture}
+\end{figure}
+
+\subsection{Frontend}
+
+As already mentioned, there's no logic in the frontend. The frontend is broken down into individual components using Svelte3. Each component is isolated and, with a few exceptions, has no informations about its parent- or sibling components. They can merely query their children's status using listeners.\\[1ex]
+The root component is called \textit{App.svelte}. This contains all components of the second layer (\textit{HeaderView}, \textit{AnalyseView}, \textit{MapView}, \textit{PopupContainer}, \textit{TableView}). Thus it defines the rough layout of the web application. The components of the second layer contain even more child components themselves. In general, we paid attention to avoid low cohesion. Each component serves exactly one task.
+For communication between child and parent components, Svelte's \textit{Event/Listener}-system was used. The leaf components receive userinput, which can be a button click or the interaction with a form. Though not every userinput leads to a server communication. But if it does, the sending component calls an event called "\textit{dataChange}". This event is then passed from component to component until it reaches the root component \textit{App.svelte}, whitch fetches an updated version of the data from the server and distributes it to the components.\\[1ex]
+For server communication the \textbf{FetchAPI} is used asynchronously to avoid freezes. If the application cannot reach the server, or a status code other than 2XX is returned, the user gets notified using a notification popup.\\[1ex]
+This popup uses \textit{Svelte-Stores} for a inter-component communication instead of event/listener. A svelte-store can be accessed by any component and is either readable or writeable among other options. Through svelte's reactivity each component recognizes, when the value of a store changes. Svelte then takes care of rerendering affected components. Another important use case of svelte-stores are our \textit{session tokens}. At startup the application fetches a new session token from the server and stores it in a svelte store. Normaly the token shouldn't change during the lifetime of the application, but it is used in every CRUD operation to identify the client. This ensures that the server sends the correct data associated with the client.\\[1ex]
+Other built-in features, that spoke in favour of using Svelte were its integrated rendering logic as well as the easy-to-use transitions. The latter makes the application more visually appealing. Both were used extensively in Geodingens.\cite{svelte} \\[1ex]
+Another used and important framework was \textbf{TailwindCSS}. TailwindCSS relocates bulky CSS code into the '\textit{class}' tags of each HTML element. Therefore the styling takes places directly at the affected elements, improving readability and speeding up development. In addition TailwindCSS offers a simple approach to implementing responsive design through so-called \textit{utilities}. We were also able to achieve a consistent color scheme using Tailwind's capability to create custom templates.
+
+\subsection{Rest API}
+
+For the communication between server and client we implemented a RestAPI using \textbf{Express.js}. As already mentioned we are using a session token to identify each client. Because this token needs to be sent with each request, all routes are implemented as post request.\\[1ex]
+According to the business datamodel the routes were subdivided into the categories \glqq import\grqq, \glqq process\grqq, \glqq data\grqq, \glqq analysis\grqq\ and \glqq user\grqq. Each route provides at least the standard CRUD functionalities create, read, update and delete. A special case was the category "preview", which does not access the data keeping in the backend. \glqq Preview\grqq\  simply returns a preview of what a file would look like, after it got imported.\\[1ex]
+During implementation of the routes, we paid attention to clearly specify the interface and correctly handle possible errors. This was done to avoid a crash of the server at any time.
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.49\textwidth]{RestAPI.PNG}\par
+	\caption{An overview over all of our rest api endpoints generated using swagger\cite{swagger}. }
+	\label{restapi}
+\end{figure}
+
+\section{IDE}
+For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS and HTML, it has a code-refactoring-tool, it provides the possibility of editing live, a debugger is integrated as well as autofill of the code and has a Git-integration. The installation of packages was handled with \textbf{NPM} with the Command Line Interface (\textbf{CLI}) component.
+
+\section{Testing}
+In terms of testing, we have only implemented unit tests in the frontend, as well as the backend. For the backend, we used jest\cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 50\% of all codelines of the backend (see \autoref{coverage}).\\[1ex]
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.49\textwidth]{TestingCoverage.PNG}\par
+	\caption{Coverage of our backend. }
+	\label{coverage}
+\end{figure}
+In the frontend we implemented component tests using vitest\cite{vitest}, which is another testing framework specialized on vue.js. Next to vue.js it also works great with other frontend frameworks, especially with svelte, what we've been using. Vitest uses the same syntax as jest, causing a very steep learning curve. Despite that, we didn't reach a high coverage in the frontend.\\[1ex]
+Both, backend and frontend tests were configured to be run using npm.
+
+\section{Result}
+Based on the user stories from our concept paper, the Geodingens web application has the following functions:
+\begin{itemize}
+	\item A dialog will be shown by a click on the import button, which you can find in the header of the application. There you can select a csv file from the explorer of your computer. In addition, certain input parameters must be defined by the user to ensure that the file is read in correctly (geometry columns, decimal separator, column separator). After clicking on \textit{Speichern} the Data will be stored in our Node.js-backend. Event handling ensures that the map updates its point data based on the imported file. Openstreetmap is used here as the background map. The table view, where you can find in the lower part of the application, is also updated and show the data of the csv-file as a clear Html table.  
+	\item In addition an analysis is created as an icon in the left sidebar, which is styled with a random colour and has a reference to the imported data. When you import a new csv file, the old data will be deleted from the frontend and the new data will be shown in the map and in the table. In the analyses sidebar two icons for each analysis are displayed. Clicking on the first analysis icon the data imported first is displayed again. So you have the posibility to switch between your different imported geodata during the runtime.
+	\item Process?
+	\item Finally, Geodingens offers the user the option to export the imported and processed data by clicking the export button in the header. This downloads the data currently displayed in the map or table as Shape and GeoJSON files. These are two standard formats for saving geodata which are also often used in the professional geodata world.  
+\end{itemize}
+To summarize we implemented all user stories relevant for our minimum viable product. In addition, we were also able to implement some other user stories that we didn`t define as must-haves.
+
+\section{Reflexion and outlook}
+
+To further extend the area of the application, it would be necessary to include more processes. Examples could include more complex filters or even buffers.\\[1ex]
+Furthermore it could be useful for the user, if data would be stored consistently on our server. For this purpose it would be necessary to implement a database as well as a authentification system such as \textbf{OAuth 2.0}.\\[1ex]
+The web application could be improved visually by the implementation of additional map functions. Possibilities would be for example the coloring of geodata depending based on attribute values or the customization of map icons and sizes as well.\\[1ex]
+Another very important feature would be the implementation of different CRS. Currently only EPSG:4326 can be processed. Besides that the user should at least be able to choose between a few different CRS during import. The most important coordinate systems in germany would be UTM and GK.
+Nonetheless WGS84 is the most common among non professional users and all goals of the MVP have been achieved.
+% The processes change either the display in the map or in the table view, or possibly both. The display must be updated in each case so that the elements in the map match those in the table.  
+
+
+%%% Previous TechReps
+\nocite{ModA-TR-2023SS-BDCC-TeamRot-CompVisPipeline}
+% ======== References =========
+\sloppy
+\printbibliography[notcategory=selfref]
+
+\end{document}
