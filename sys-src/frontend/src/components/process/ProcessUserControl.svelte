@@ -1,9 +1,51 @@
 <script lang="ts">
     import SortProcessContent from "./SortProcessContent.svelte";
+    import {INotification, notification, token} from "../../stores";
+    import {NotificationType} from "../../NotificationType";
+    import {createEventDispatcher} from "svelte";
+
+    const dispatch = createEventDispatcher();
 
     export let processData: JSON;
 
     let collapsed: boolean = false;
+
+    const deleteProcess = () => {
+
+        if(!processData || !processData.id) {
+            return;
+        }
+
+        fetch('http://localhost:3000/process/' + processData.id + "/delete", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                'sessiontoken': $token
+            })
+        }).then(res => {
+            // check result
+            if (res.ok) {
+                res.json().then((result: any) => {
+
+                    notification.set(new INotification(NotificationType.SUCCESS, "Prozess wurde gelöscht"));
+                    dispatch('processDeleted');
+                });
+            } else {
+                res.text().then((text: string) => {
+                    notification.set(new INotification(NotificationType.CRITICAL, text));
+                });
+            }
+        }).catch(error => {
+            notification.set(
+                new INotification(
+                    NotificationType.CRITICAL,
+                    "Error 404: Could not connect to server.",
+                ),
+            );
+        });
+    };
 </script>
 
 <div class="relative pt-4 mt-5">
@@ -19,7 +61,7 @@
             <div class="flex flex-row items-center">
                 <button class="material-symbols-outlined rounded-lg text-stroke hover:bg-highlight-dark p-1">content_copy</button>
                 <button class="material-symbols-outlined rounded-lg text-stroke hover:bg-highlight-dark p-1">edit</button>
-                <button class="material-symbols-outlined rounded-lg text-red hover:bg-highlight-dark p-1">delete</button>
+                <button class="material-symbols-outlined rounded-lg text-red hover:bg-highlight-dark p-1" on:click={() => {deleteProcess();}}>delete</button>
                 <button class="material-symbols-outlined rounded-lg text-stroke hover:bg-highlight-dark p-1"
                         on:click={() => { collapsed = !collapsed}}>{ collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"}</button>
             </div>

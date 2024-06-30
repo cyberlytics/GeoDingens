@@ -3,7 +3,7 @@
     <div class="grow overflow-y-auto">
         <!-- component routing using svelte stores -->
         {#if $popupView === 'processView'}
-            <ProcessView class="h-full"></ProcessView>
+            <ProcessView class="h-full" on:dataChange={ dispatch('dataChange') }></ProcessView>
         {:else if $popupView === 'createProcessPopup'}
             <CreateProcessPopup class="h-full" on:processCreated={() => { dispatch('dataChange') }}/>
         {:else if $popupView === 'importPopup'}

@@ -3,6 +3,9 @@
     import {currentAnalysisId, INotification, notification, popupView, token} from "../stores";
     import {fly} from "svelte/transition";
     import {NotificationType} from "../NotificationType";
+    import {createEventDispatcher} from "svelte";
+
+    const dispatch = createEventDispatcher();
 
     let processes: JSON;
 
@@ -55,7 +58,7 @@
         <div class="flex flex-col overflow-y-scroll left-0 right-0 absolute top-0 bottom-0 ml-2.5 pr-1">
             {#if processes}
             {#each processes as process}
-                <ProcessUserControl processData={process}></ProcessUserControl>
+                <ProcessUserControl processData={process} on:processDeleted={dispatch('dataChange')}></ProcessUserControl>
             {/each}
             {/if}
         </div>
