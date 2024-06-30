@@ -359,7 +359,7 @@ app.post('/process/sort', jsonParser, async (req: Request, res: Response): Promi
  * Request:     sessiontoken:   The token applied to a specific user. Used as identification
  * Response:
  */
-app.post('process/:processId/delete', jsonParser, async (req: Request, res: Response): Promise<void> => {
+app.post('/process/:processId/delete', jsonParser, async (req: Request, res: Response): Promise<void> => {
     // check request
     if (req.body === undefined) {
         res.status(500).send("The request is missing a body");

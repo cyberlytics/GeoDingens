@@ -27,14 +27,13 @@
         }).then(res => {
             // check result
             if (res.ok) {
-                res.json().then((result: any) => {
+                notification.set(new INotification(NotificationType.SUCCESS, "Prozess wurde gelöscht"));
+                dispatch('processDeleted');
 
-                    notification.set(new INotification(NotificationType.SUCCESS, "Prozess wurde gelöscht"));
-                    dispatch('processDeleted');
-                });
             } else {
                 res.text().then((text: string) => {
                     notification.set(new INotification(NotificationType.CRITICAL, text));
+                    console.log(text);
                 });
             }
         }).catch(error => {

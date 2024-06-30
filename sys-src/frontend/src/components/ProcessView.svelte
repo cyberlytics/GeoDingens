@@ -10,35 +10,39 @@
     let processes: JSON;
 
     // fetch all processes assigned to current analysis
+    const fetchProcesses = () => {
+        fetch('http://localhost:3000/process/all/' + $currentAnalysisId, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                'sessiontoken': $token,
+            })
+        }).then((response: Response) => {
+            if (!response.ok) {
+                response.text().then((text: string) => {
+                    notification.set(new INotification(NotificationType.CRITICAL, text));
+                });
+                return;
+            }
+
+            response.json().then((result: any) => {
+                processes = result;
+            })
+        }).catch((error: string) => {
+            notification.set(
+                new INotification(
+                    NotificationType.CRITICAL,
+                    "Error 404: Could not connect to server.",
+                ),
+            );
+        })
+    }
+
     $: {
         if ($currentAnalysisId != "") {
-            fetch('http://localhost:3000/process/all/' + $currentAnalysisId, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    'sessiontoken': $token,
-                })
-            }).then((response: Response) => {
-                if (!response.ok) {
-                    response.text().then((text: string) => {
-                        notification.set(new INotification(NotificationType.CRITICAL, text));
-                    });
-                    return;
-                }
-
-                response.json().then((result: any) => {
-                    processes = result;
-                })
-            }).catch((error: string) => {
-                notification.set(
-                    new INotification(
-                        NotificationType.CRITICAL,
-                        "Error 404: Could not connect to server.",
-                    ),
-                );
-            })
+            fetchProcesses();
         }
     }
 
@@ -58,7 +62,7 @@
         <div class="flex flex-col overflow-y-scroll left-0 right-0 absolute top-0 bottom-0 ml-2.5 pr-1">
             {#if processes}
             {#each processes as process}
-                <ProcessUserControl processData={process} on:processDeleted={dispatch('dataChange')}></ProcessUserControl>
+                <ProcessUserControl processData={process} on:processDeleted={ () => { dispatch('dataChange'); fetchProcesses(); }}></ProcessUserControl>
             {/each}
             {/if}
         </div>
