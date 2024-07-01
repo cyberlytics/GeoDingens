@@ -227,7 +227,7 @@
 
 \begin{abstract}
 % Geodingens is a web application, that provides the most important features of pandas and especially geopandas in form of a user-friendly and intuitive \ac{gui}. 
-Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map. In the architecture, the Svelte \cite{svelte} frontend communicates with the Node.js \cite{node} backend via the RestAPI routes with Express.js \cite{express}. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python \cite{python} core for processing the imported data or the processing process specified by the user (e.g. sorting). The Geopandas library \cite{geopandas} is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
+Geodingens helps users to display and process geodata in form of CSV files with coordinate columns in a map and  in a table. In the architecture, the Svelte \cite{svelte} frontend communicates with the Node.js \cite{node} backend via the RestAPI routes with Express.js \cite{express}. Leaflet is used in the frontend to visualize the map and the geodata. The backend contains a Python \cite{python} core for processing the imported data or the processing process specified by the user (e.g. sorting). The Geopandas library \cite{geopandas} is primarily used for this. Session tokens are created to send the data processed by the server to the correct client.
 \end{abstract}
 
 % A list of IEEE Computer Society appoved keywords can be obtained at
@@ -277,7 +277,7 @@ In addition to Node.js, we use Python to read the imported data, process it if n
 
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=1.0\textwidth]{Architektur.PNG}\par
+	\includegraphics[width=0.49\textwidth]{Architektur.PNG}\par
 	\caption{The overall architecture of geodingens webapplication. }
 	\label{architecture}
 \end{figure}
@@ -311,7 +311,7 @@ For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS 
 In terms of testing, we have only implemented unit tests in the frontend, as well as the backend. For the backend, we used jest\cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 50\% of all codelines of the backend (see \autoref{coverage}).\\[1ex]
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=0.49\textwidth]{TestingCoverage.PNG}\par
+	\includegraphics[width=0.43\textwidth]{TestingCoverage.PNG}\par
 	\caption{Coverage of our backend. }
 	\label{coverage}
 \end{figure}
@@ -328,7 +328,12 @@ Based on the user stories from our concept paper, the Geodingens web application
 	\item Finally, Geodingens offers the user the option to export the imported and processed data by clicking the export button in the header. This downloads the data currently displayed in the map or table as Shape and GeoJSON files. These are two standard formats for saving geodata which are also often used in the professional geodata world.  
 \end{itemize}
 To summarize we implemented all user stories relevant for our minimum viable product. In addition, we were also able to implement some other user stories that we didn`t define as must-haves.
-
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.49\textwidth]{Application.PNG}\par
+	\caption{The application Geodingens with imported data, shown in the map and table.}
+	\label{geodingens}
+\end{figure}
 \section{Reflexion and outlook}
 
 To further extend the area of the application, it would be necessary to include more processes. Examples could include more complex filters or even buffers.\cite{buffer}\\[1ex]
