@@ -309,15 +309,14 @@ For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS 
 Additionaly we use webpack. \glqq It's a tool that lets you bundle your JavaScript applications (supporting both ESM and CommonJS), and it can be extended to support many different assets such as images, fonts and stylesheets.\grqq\ \cite{webpack} 
 
 \section{Testing}
-In terms of testing, we have only implemented unit tests in the backend. For the backend, we used jest\ \cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\ \cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 60\% of all codelines of the backend (see \autoref{coverage}).\\[1ex]
+In terms of testing, we have only implemented unit tests in the backend. For the backend, we used jest\ \cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\ \cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 60\% of all codelines of the backend (see \autoref{coverage}). The tests were configured to be run using npm.\\[1ex]
 \begin{figure}[h]
 	\centering
 	\includegraphics[width=0.43\textwidth]{TestingCoverage.PNG}\par
 	\caption{Coverage of our backend. }
 	\label{coverage}
 \end{figure}
-In the frontend we implemented component tests using vitest\ \cite{vitest}, which is another testing framework specialized on vue.js. Next to vue.js it also works great with other frontend frameworks, especially with svelte, what we've been using. Vitest uses the same syntax as jest, causing a very steep learning curve. Despite that, we didn't reach a high coverage in the frontend.\\[1ex]
-Both, backend and frontend tests were configured to be run using npm.
+
 
 \section{Result}
 Based on the user stories from our concept paper, the Geodingens web application has the following functions:
