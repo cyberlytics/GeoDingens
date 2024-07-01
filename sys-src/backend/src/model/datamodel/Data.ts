@@ -16,6 +16,10 @@ export class Data{
         return this.id;
     }
 
+    get User () : User {
+        return this.user;
+    }
+
     get Geodata (): JSON {
         return this.geodata;
     }

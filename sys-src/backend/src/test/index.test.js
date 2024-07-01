@@ -3,6 +3,7 @@ const request = require('supertest');
 const { app } = require("../index")
 const {AnalyseRepository} = require("../model/repository/AnalyseRepository");
 const {Analyse} = require("../model/datamodel/Analyse");
+const {User} = require("../model/datamodel/User");
 const {UserService} = require("../model/service/UserService");
 const fs = require('fs');
 const {basename} = require("node:path");

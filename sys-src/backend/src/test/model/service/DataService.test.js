@@ -4,6 +4,7 @@ import {Data} from "../../../model/datamodel/Data";
 import {Analyse} from "../../../model/datamodel/Analyse";
 import {User} from "../../../model/datamodel/User";
 import {AnalyseRepository} from "../../../model/repository/AnalyseRepository";
+import {UserRepository} from "../../../model/repository/UserRepository";
 
 class MockDataRepository extends DataRepository {
     static resetInstance() {
@@ -101,6 +102,29 @@ describe('DataService', () => {
             }).catch(() => {
                 expect(true).toBe(true);
             });
+        });
+        test('Check, if data is added to repository after executing createData()', () => {
+                //arrange
+                let jsonData= {}
+                let user = new MockUser();
+                new UserRepository()
+                UserRepository.Instance.create(user);
+                // act
+                service.createData(jsonData, user.Token)
+                // assert
+                expect(MockDataRepository.Instance.getAll().length).toBe(1);
+        });
+        test('Check, if data has the session token of the right user', () => {
+            //arrange
+            let jsonData= {} //empty json data
+            let user = new MockUser();
+            new UserRepository()
+            UserRepository.Instance.create(user);
+            // act
+            let geodata = service.createData(jsonData, user.Token)
+            // assert
+            expect(geodata).toBeInstanceOf(Data);
+            expect(geodata.User.Token).toBe(user.Token);
         });
     })
 });
