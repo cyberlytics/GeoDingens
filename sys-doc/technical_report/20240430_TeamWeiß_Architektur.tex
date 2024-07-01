@@ -304,12 +304,12 @@ During implementation of the routes, we paid attention to clearly specify the in
 	\label{restapi}
 \end{figure}
 
-\section{IDE}
+\section{Environment}
 For this project our Team used Webstorm as the IDE. It supports TypeScript, CSS and HTML, it has a code-refactoring-tool, it provides the possibility of editing live, a debugger is integrated as well as autofill of the code and has a Git-integration\ \cite{webstorm}. The installation of packages was handled with \textbf{NPM} with the Command Line Interface (\textbf{CLI}) component\ \cite{npm}.\\
 Additionaly we use webpack. \glqq It's a tool that lets you bundle your JavaScript applications (supporting both ESM and CommonJS), and it can be extended to support many different assets such as images, fonts and stylesheets.\grqq\ \cite{webpack} 
 
 \section{Testing}
-In terms of testing, we have only implemented unit tests in the frontend, as well as the backend. For the backend, we used jest\ \cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\ \cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 50\% of all codelines of the backend (see \autoref{coverage}).\\[1ex]
+In terms of testing, we have only implemented unit tests in the backend. For the backend, we used jest\ \cite{jest}. Jest is a framework, that provides straightforward and easy to use api to test functions for a variety of results\ \cite{jest}. We implemented tests for most of our functions in the persistence layer, which includes our repository and service classes. During those tests, but not explicitely, we also reached a high coverade of the data model classes. Besides that we also tested the most important python scripts and express routes. At the time of submission of this document we reached a coverage of about 60\% of all codelines of the backend (see \autoref{coverage}).\\[1ex]
 \begin{figure}[h]
 	\centering
 	\includegraphics[width=0.43\textwidth]{TestingCoverage.PNG}\par
