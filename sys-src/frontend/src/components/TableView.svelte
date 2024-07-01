@@ -1,33 +1,10 @@
 <div id="datatable" class="bg-background-dark">
     <table id="table1" bind:this={tableElement}>
-        <thead>
-        <tr class="firstrow">
-            <th>Spalte 1</th>
-            <th>Spalte 2</th>
-            <th>Spalte 3</th>
-            <th>Spalte 4</th>
-            <th>Spalte 5</th>
-            <th>Spalte 6</th>
-            <th>Spalte 7</th>
-            <th>Spalte 8</th>
-            <th>Spalte 9</th>
-            <th>Spalte 10</th>
-        </tr>
-        </thead>
+
     </table>
 </div>
 
 <style lang="postcss">
-    .firstrow{
-        background: rgba(77, 79, 8, 1);
-    }
-    th{
-        width: 6000px;
-        background: rgba(77, 79, 8, 1);
-        border-color:rgba(77, 79, 8, 1);
-        border-radius: 4px;
-        margin: 5px;
-    }
     #table1{
         margin: 5px;
     }
@@ -76,12 +53,12 @@
             for (let key in features[0].properties) {
                 // create new th tag with key from properties
                 const th = document.createElement('th');
-                th.setAttribute("style", "background: rgba(77, 79, 8, 1);border: 1px rgba(190, 190, 190, 1); border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
+                th.setAttribute("style", "background: rgba(77, 79, 8, 1); min-width: 180px; overflow: auto; border: 1px rgba(190, 190, 190, 1); border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
                 th.innerHTML = key;
                 row_tr_head.appendChild(th);
             }
             let th = document.createElement('th');
-            th.setAttribute("style", "border-color: rgba(77, 79, 8, 1); border-width: 1px; border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
+            th.setAttribute("style", "border-color: rgba(77, 79, 8, 1); min-width: 180px; overflow: auto; border-width: 1px; border-collapse: separate; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
             th.innerHTML = 'geometry';
             row_tr_head.appendChild(th);
             // append elements to DOM
@@ -99,7 +76,7 @@
                 // iterate over cells in a row
                 for (let key in properties) {
                     let td = document.createElement('td');
-                    td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
+                    td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); min-width: 180px; overflow: auto;  border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
                     td.innerHTML = properties[key];
                     row_tr_body.appendChild(td);
                 }
@@ -107,7 +84,7 @@
                 let geometry_list = feature.geometry.coordinates;
                 let geometry = feature.geometry.type.toString() + '(' + geometry_list[0].toString() + ',' + geometry_list[1].toString() + ')';
                 let td = document.createElement('td');
-                td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
+                td.setAttribute("style", "border-color: rgba(190, 190, 190, 1); min-width: 180px; overflow: auto; border-width: 1px; border-collapse; border-style: solid; border-radius: 7px; overflow: scroll; padding: 5px;");
                 td.innerHTML = geometry;
                 row_tr_body.appendChild(td);
                 // increase increment for rows
